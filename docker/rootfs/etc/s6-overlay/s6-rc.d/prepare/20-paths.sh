@@ -23,6 +23,7 @@ mkdir -p \
 	/data/nginx/default_host \
 	/data/nginx/default_www \
 	/data/nginx/proxy_host \
+	/data/nginx/cloudflare \
 	/data/nginx/redirection_host \
 	/data/nginx/stream \
 	/data/nginx/dead_host \
@@ -43,3 +44,6 @@ chmod 644 /etc/logrotate.d/nginx-proxy-manager
 # nginx has not been started yet, so any pid file here is stale. Remove it,
 # otherwise a pid file owned by another user stops nginx starting as PUID:PGID
 rm -f /run/nginx/nginx.pid
+
+# Restore managed publications from the database, not old Quick Tunnel aliases.
+rm -f /data/nginx/cloudflare/ingress.conf /data/nginx/cloudflare/*.open

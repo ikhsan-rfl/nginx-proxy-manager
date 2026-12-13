@@ -11,6 +11,7 @@ interface ShowProps {
 	tTitle?: string;
 	children: ReactNode;
 	onConfirm: () => Promise<void> | void;
+	formatError?: (error: Error) => string;
 	invalidations?: any[];
 }
 
@@ -21,7 +22,7 @@ const showDeleteConfirmModal = (props: ShowProps) => {
 };
 
 const DeleteConfirmModal = EasyModal.create(
-	({ title, tTitle, children, onConfirm, invalidations, visible, remove }: Props) => {
+	({ title, tTitle, children, onConfirm, formatError, invalidations, visible, remove }: Props) => {
 		const queryClient = useQueryClient();
 		const [error, setError] = useState<ReactNode | null>(null);
 		const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,7 +39,7 @@ const DeleteConfirmModal = EasyModal.create(
 					queryClient.invalidateQueries({ queryKey: inv });
 				});
 			} catch (err: any) {
-				setError(<T id={err.message} />);
+				setError(formatError && err instanceof Error ? formatError(err) : <T id={err.message} />);
 			}
 			setIsSubmitting(false);
 		};

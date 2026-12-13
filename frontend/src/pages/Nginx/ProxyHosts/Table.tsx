@@ -1,4 +1,4 @@
-import { IconDotsVertical, IconEdit, IconFileText, IconPower, IconTrash } from "@tabler/icons-react";
+import { IconCloud, IconDotsVertical, IconEdit, IconFileText, IconPower, IconTrash } from "@tabler/icons-react";
 import { createColumnHelper, type SortingState, useTable } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import type { ProxyHost } from "src/api/backend";
@@ -14,13 +14,14 @@ import {
 import { type Features, features } from "src/components/Table/features";
 import { TableLayout } from "src/components/Table/TableLayout";
 import { intl, T } from "src/locale";
-import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
+import { ADMIN, MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 
 interface Props {
 	data: ProxyHost[];
 	isFiltered?: boolean;
 	isFetching?: boolean;
 	onEdit?: (id: number) => void;
+	onCloudflare?: (host: ProxyHost) => void;
 	onDelete?: (id: number) => void;
 	onDisableToggle?: (id: number, enabled: boolean) => void;
 	onLogs?: (id: number) => void;
@@ -30,6 +31,7 @@ export default function Table({
 	data,
 	isFetching,
 	onEdit,
+	onCloudflare,
 	onDelete,
 	onDisableToggle,
 	onLogs,
@@ -131,6 +133,18 @@ export default function Table({
 									<IconEdit size={16} />
 									<T id="action.edit" />
 								</a>
+								{onCloudflare && (
+									<HasPermission section={ADMIN} permission={VIEW} hideError>
+										<button
+											type="button"
+											className="dropdown-item"
+											onClick={() => onCloudflare(info.row.original)}
+										>
+											<IconCloud size={16} aria-hidden="true" />
+											<T id="cloudflare.title" />
+										</button>
+									</HasPermission>
+								)}
 								<HasPermission section={PROXY_HOSTS} permission={MANAGE} hideError>
 									<a
 										className="dropdown-item"
@@ -176,7 +190,7 @@ export default function Table({
 				},
 			}),
 		],
-		[columnHelper, onEdit, onDisableToggle, onDelete, onLogs],
+		[columnHelper, onEdit, onCloudflare, onDisableToggle, onDelete, onLogs],
 	);
 
 	const [sorting, setSorting] = useState<SortingState>([]);

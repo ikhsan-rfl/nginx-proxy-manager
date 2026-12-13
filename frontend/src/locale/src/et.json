@@ -257,6 +257,201 @@
 	"certificates.request.title": {
 		"defaultMessage": "Taotle uut sertifikaati"
 	},
+	"cloudflare.account": {
+		"defaultMessage": "Cloudflare’i konto"
+	},
+	"cloudflare.account-id": {
+		"defaultMessage": "Cloudflare’i konto ID"
+	},
+	"cloudflare.account-name": {
+		"defaultMessage": "Konto nimi"
+	},
+	"cloudflare.account-name-required": {
+		"defaultMessage": "Sisesta konto nimi."
+	},
+	"cloudflare.account-token-missing": {
+		"defaultMessage": "Selle konto API-pääsuluba ei ole serveris seadistatud."
+	},
+	"cloudflare.accounts": {
+		"defaultMessage": "Cloudflare’i kontod"
+	},
+	"cloudflare.accounts-load-failed": {
+		"defaultMessage": "Cloudflare’i kontode laadimine ebaõnnestus."
+	},
+	"cloudflare.add-account": {
+		"defaultMessage": "Lisa konto"
+	},
+	"cloudflare.add-domain": {
+		"defaultMessage": "Lisa domeen"
+	},
+	"cloudflare.choose-account": {
+		"defaultMessage": "Vali konto"
+	},
+	"cloudflare.confirm-exposure": {
+		"defaultMessage": "Saan aru, et teenus muutub internetist kättesaadavaks."
+	},
+	"cloudflare.confirm-named": {
+		"defaultMessage": "Aadressi {hostname} avaldamisel muutub teenus internetist kättesaadavaks. Jätka ainult siis, kui teenuse avalikustamine on ohutu."
+	},
+	"cloudflare.confirm-quick": {
+		"defaultMessage": "Jagamise alustamisel luuakse avalik URL. Teenust saab kasutada igaüks, kellel on see link. Jätka ainult siis, kui teenuse avalikustamine on ohutu."
+	},
+	"cloudflare.delete-account": {
+		"defaultMessage": "Eemalda Cloudflare’i konto"
+	},
+	"cloudflare.delete-account-description": {
+		"defaultMessage": "Kas eemaldada {name} Nginx Proxy Managerist? Tühista enne konto domeenide avaldamine või lõpeta nende korrastamine."
+	},
+	"cloudflare.domain-name": {
+		"defaultMessage": "Domeeninimi"
+	},
+	"cloudflare.domain-name-required": {
+		"defaultMessage": "Sisesta iga domeeni nimi."
+	},
+	"cloudflare.domains": {
+		"defaultMessage": "Domeenid"
+	},
+	"cloudflare.duplicate-account": {
+		"defaultMessage": "Selle nimega konto on juba olemas. Vali teine nimi."
+	},
+	"cloudflare.duplicate-domain": {
+		"defaultMessage": "Domeen {domain} on selle konto loendis juba olemas."
+	},
+	"cloudflare.duration": {
+		"defaultMessage": "Lõpeta jagamine pärast"
+	},
+	"cloudflare.edit-account": {
+		"defaultMessage": "Muuda Cloudflare’i kontot"
+	},
+	"cloudflare.expired": {
+		"defaultMessage": "Link on aegunud. Oota, kuni server lõpetab korrastamise, või lõpeta jagamine kohe."
+	},
+	"cloudflare.expires": {
+		"defaultMessage": "Jagamine peaks lõppema ajal {time}."
+	},
+	"cloudflare.host-disabled": {
+		"defaultMessage": "Enne tunneli kaudu avaldamist luba see proksihost. Olemasoleva avaldamise saad siiski tühistada."
+	},
+	"cloudflare.hostname": {
+		"defaultMessage": "Avalik hostinimi"
+	},
+	"cloudflare.invalid-account-id": {
+		"defaultMessage": "Sisesta Cloudflare’i konto ID, mis koosneb 32 kuueteistkümnendsüsteemi märgist."
+	},
+	"cloudflare.invalid-domain": {
+		"defaultMessage": "Sisesta {domain} asemel kehtiv domeeninimi."
+	},
+	"cloudflare.invalid-token-environment": {
+		"defaultMessage": "Sisesta keskkonnamuutuja nimi, mis algab eesliitega {prefix} ja lõpeb 1–48 suurtähe, numbri või alakriipsuga."
+	},
+	"cloudflare.invalid-tunnel-id": {
+		"defaultMessage": "Sisesta nimega tunneli ID UUID-vormingus."
+	},
+	"cloudflare.invalid-zone-id": {
+		"defaultMessage": "Sisesta domeeni {domain} tsooni ID, mis koosneb 32 kuueteistkümnendsüsteemi märgist."
+	},
+	"cloudflare.matching-domain": {
+		"defaultMessage": "Sobiv domeen: {domain}"
+	},
+	"cloudflare.minutes": {
+		"defaultMessage": "{count, number} minutit"
+	},
+	"cloudflare.named": {
+		"defaultMessage": "Kohandatud domeen"
+	},
+	"cloudflare.named-description": {
+		"defaultMessage": "Avalda selle proksihosti hostinimi seadistatud Cloudflare’i tunneli kaudu."
+	},
+	"cloudflare.named-unavailable": {
+		"defaultMessage": "Nimega tunnelid pole selles serveris saadaval. Kontrolli serveri seadistust."
+	},
+	"cloudflare.no-accounts": {
+		"defaultMessage": "Kontosid pole veel. Lisa konto koos domeenidega, mida soovid avaldada."
+	},
+	"cloudflare.no-matching-domain": {
+		"defaultMessage": "Ükski selle proksihosti hostinimi ei vasta konto domeenidele. Vali teine konto või muuda selle domeene seadetes."
+	},
+	"cloudflare.open-settings": {
+		"defaultMessage": "Ava Cloudflare’i seaded"
+	},
+	"cloudflare.public-url": {
+		"defaultMessage": "Avalik URL"
+	},
+	"cloudflare.publication-account": {
+		"defaultMessage": "Cloudflare’i konto: {name}"
+	},
+	"cloudflare.publications-load-failed": {
+		"defaultMessage": "Tunneli oleku laadimine ebaõnnestus."
+	},
+	"cloudflare.publish": {
+		"defaultMessage": "Avalda domeen"
+	},
+	"cloudflare.quick": {
+		"defaultMessage": "Ajutine link"
+	},
+	"cloudflare.quick-description": {
+		"defaultMessage": "Jaga proksihosti ajutise trycloudflare.com lingi kaudu. Cloudflare’i kontot pole vaja."
+	},
+	"cloudflare.quick-unavailable": {
+		"defaultMessage": "Kiirtunnelid pole selles serveris saadaval. Kontrolli serveri seadistust."
+	},
+	"cloudflare.remove-domain": {
+		"defaultMessage": "Eemalda domeen {count}"
+	},
+	"cloudflare.request-failed": {
+		"defaultMessage": "Cloudflare’i päring ebaõnnestus. Proovi uuesti."
+	},
+	"cloudflare.retry": {
+		"defaultMessage": "Proovi uuesti"
+	},
+	"cloudflare.retry-cleanup": {
+		"defaultMessage": "Proovi korrastamist uuesti"
+	},
+	"cloudflare.settings": {
+		"defaultMessage": "Cloudflare’i seaded"
+	},
+	"cloudflare.settings-description": {
+		"defaultMessage": "Lisa konto koos olemasoleva Cloudflare’i tunneli ja DNS-tsoonidega, mille kaudu soovid avaldada."
+	},
+	"cloudflare.start": {
+		"defaultMessage": "Alusta jagamist"
+	},
+	"cloudflare.status-active": {
+		"defaultMessage": "Tunnel on aktiivne."
+	},
+	"cloudflare.status-cleanup": {
+		"defaultMessage": "Vajalik on korrastamine. Liiklus võib endiselt teenuseni jõuda."
+	},
+	"cloudflare.status-pending": {
+		"defaultMessage": "Tunneli toiming on ootel. Oodatakse, kuni server lõpetab."
+	},
+	"cloudflare.stop": {
+		"defaultMessage": "Lõpeta jagamine"
+	},
+	"cloudflare.title": {
+		"defaultMessage": "Cloudflare’i tunnel"
+	},
+	"cloudflare.token-configured": {
+		"defaultMessage": "Pääsuluba on seadistatud"
+	},
+	"cloudflare.token-environment": {
+		"defaultMessage": "API-pääsuloa keskkonnamuutuja"
+	},
+	"cloudflare.token-help": {
+		"defaultMessage": "Sisesta serveri keskkonnamuutuja nimi, mis algab eesliitega {prefix}, mitte pääsuluba ennast."
+	},
+	"cloudflare.token-not-configured": {
+		"defaultMessage": "Pääsuluba pole seadistatud"
+	},
+	"cloudflare.tunnel-id": {
+		"defaultMessage": "Nimega tunneli ID"
+	},
+	"cloudflare.unpublish": {
+		"defaultMessage": "Tühista domeeni avaldamine"
+	},
+	"cloudflare.zone-id": {
+		"defaultMessage": "Cloudflare’i tsooni ID"
+	},
 	"column.access": {
 		"defaultMessage": "Juurdepääs"
 	},

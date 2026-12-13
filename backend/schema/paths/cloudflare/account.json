@@ -1,0 +1,97 @@
+{
+	"parameters": [
+		{
+			"name": "accountID",
+			"in": "path",
+			"required": true,
+			"schema": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 2147483647
+			}
+		}
+	],
+	"put": {
+		"operationId": "updateCloudflareAccount",
+		"summary": "Update a Cloudflare account with no publications",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "../../components/cloudflare.json#/$defs/account"
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input, conflict, or connector/API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Not found"
+			}
+		},
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../components/cloudflare.json#/$defs/account_input"
+					}
+				}
+			}
+		}
+	},
+	"delete": {
+		"operationId": "deleteCloudflareAccount",
+		"summary": "Remove a Cloudflare account with no publications",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"properties": {},
+							"required": [],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input, conflict, or connector/API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Not found"
+			}
+		}
+	}
+}
