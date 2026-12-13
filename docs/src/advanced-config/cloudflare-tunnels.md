@@ -80,9 +80,10 @@ server environment variable.
    `client_secret_basic` for a confidential client. This choice is separate from Cloudflare's client visibility setting.
    Allow **DNS → Read and Edit**, **Zone → Read**, and **Cloudflare One Connectors → Read and Edit**. NPM requests
    `dns.read dns.write zone.read teams-connectors.write teams-connectors.read` by default.
-2. Register the **exact HTTPS callback URI** on your private NPM admin origin, with the path
-   `/api/cloudflare/oauth/callback`. For example: `https://npm-admin.example.com/api/cloudflare/oauth/callback`. The
-   administrator's browser must be able to reach this origin over HTTPS, for example on a private network or over a VPN.
+2. Register the **exact callback URI** on your private NPM admin origin, with the path
+   `/api/cloudflare/oauth/callback`. Use HTTPS by default, for example
+   `https://npm-admin.example.com/api/cloudflare/oauth/callback`. The administrator's browser must be able to reach this
+   origin, for example on a private network or over a VPN.
    Do not make the admin UI public for OAuth. If you use a reverse proxy in front of the admin UI, do not log callback
    query strings; they can contain a temporary authorization code.
 3. Set these variables in the NPM runtime to enable the OAuth button:
@@ -90,13 +91,20 @@ server environment variable.
    | Variable | Value |
    | --- | --- |
    | `CLOUDFLARE_OAUTH_CLIENT_ID` | The registered client ID. |
-   | `CLOUDFLARE_OAUTH_REDIRECT_URI` | The exact HTTPS callback URI registered in Cloudflare. |
+   | `CLOUDFLARE_OAUTH_REDIRECT_URI` | The exact callback URI registered in Cloudflare. HTTPS is required by default. |
+   | `CLOUDFLARE_OAUTH_ALLOW_HTTP` | Optional. Set to `true` to allow an HTTP callback over a trusted connection. |
    | `CLOUDFLARE_OAUTH_SCOPES` | Optional space-separated override. Leave unset to use the default scopes above. |
    | `CLOUDFLARE_OAUTH_CLIENT_SECRET` | Set only for a registered `client_secret_basic` client. Keep it server-side. |
 
-4. After applying the settings, sign in to NPM using the **same HTTPS origin** (scheme, hostname, and port) as the
-   callback. In **Settings → Cloudflare**, choose **Connect to Cloudflare**, authorize the client, and select the
-   account to connect. This does not publish a hostname.
+4. After applying the settings, sign in to NPM using the **same origin** (scheme, hostname, and port) as the callback.
+   In **Settings → Cloudflare**, choose **Connect to Cloudflare**, authorize the client, and select the account to
+   connect. This does not publish a hostname.
+
+**HTTP is for local or otherwise protected admin connections only**, such as over a VPN or SSH port forwarding.
+If Cloudflare accepts the HTTP URI for your client, register that exact URI and enable the flag above. For example,
+with the admin UI on `http://127.0.0.1:81`, use `http://127.0.0.1:81/api/cloudflare/oauth/callback`. HTTP does not
+protect your admin session or callback traffic on an untrusted network, even with PKCE. Do not use it for a
+publicly reachable admin UI.
 
 See [Cloudflare's OAuth integration documentation](https://developers.cloudflare.com/fundamentals/oauth/integrate-with-cloudflare/)
 and use the [scopes Cloudflare offers for your client](https://developers.cloudflare.com/fundamentals/oauth/create-an-oauth-client/#select-scopes)

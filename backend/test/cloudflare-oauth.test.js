@@ -93,6 +93,39 @@ test("OAuth is opt-in and accepts only an explicitly configured exact HTTPS call
 	);
 });
 
+test("an explicit HTTP opt-in preserves the callback and PKCE checks", async () => {
+	const redirect = "http://192.168.1.2:81/api/cloudflare/oauth/callback";
+	const env = { ...DEFAULT_ENV, CLOUDFLARE_OAUTH_REDIRECT_URI: redirect, CLOUDFLARE_OAUTH_ALLOW_HTTP: "true" };
+	for (const value of ["false", "1", "TRUE"]) {
+		const oauth = createCloudflareOAuth({ env: { ...env, CLOUDFLARE_OAUTH_ALLOW_HTTP: value } });
+		assert.equal(oauth.oauthConfigured(), false);
+	}
+	for (const uri of [
+		`${redirect}?x=1`,
+		`${redirect}#fragment`,
+		`${redirect}/`,
+		redirect.replace("http:", "ftp:"),
+		redirect.replace("//", "//admin@"),
+	]) {
+		const oauth = createCloudflareOAuth({ env: { ...env, CLOUDFLARE_OAUTH_REDIRECT_URI: uri } });
+		assert.equal(oauth.oauthConfigured(), false);
+	}
+
+	const { oauth, calls } = mockOAuth([tokenResponse(), zoneResponse([exampleZone])], { env });
+	assert.equal(oauth.oauthConfigured(), true);
+	const url = authorization(oauth);
+	assert.equal(url.searchParams.get("redirect_uri"), redirect);
+	assert.equal(url.searchParams.get("code_challenge_method"), "S256");
+	await oauth.completeOAuth(SESSION, { state: url.searchParams.get("state"), code: "code" });
+	const form = new URLSearchParams(calls[0].body);
+	assert.equal(calls[0].url, TOKEN_URL);
+	assert.equal(form.get("redirect_uri"), redirect);
+	assert.equal(
+		createHash("sha256").update(form.get("code_verifier")).digest("base64url"),
+		url.searchParams.get("code_challenge"),
+	);
+});
+
 test("OAuth defaults to zone, DNS, and connector scopes when no override is configured", () => {
 	const oauth = createCloudflareOAuth({ env: DEFAULT_ENV });
 	assert.equal(oauth.oauthConfigured(), true);

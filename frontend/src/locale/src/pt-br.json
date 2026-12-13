@@ -459,7 +459,7 @@
 		"defaultMessage": "Nenhuma conta elegível da Cloudflare foi encontrada. Verifique a conta e os escopos OAuth."
 	},
 	"cloudflare.oauth-origin": {
-		"defaultMessage": "Abra o Nginx Proxy Manager no mesmo endereço HTTPS do retorno OAuth configurado para a Cloudflare e tente de novo."
+		"defaultMessage": "Abra o Nginx Proxy Manager no mesmo endereço do retorno OAuth configurado para a Cloudflare e tente de novo."
 	},
 	"cloudflare.oauth-restart": {
 		"defaultMessage": "Feche esta janela e conecte-se à Cloudflare novamente para tentar de novo."

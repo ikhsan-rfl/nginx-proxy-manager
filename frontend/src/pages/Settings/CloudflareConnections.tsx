@@ -58,7 +58,8 @@ async function oauthAuthorizationUrl() {
 	const redirects = url.searchParams.getAll("redirect_uri");
 	if (redirects.length !== 1) throw new Error("cloudflare.oauth-start-failed");
 	const redirect = new URL(redirects[0]);
-	if (redirect.protocol !== "https:" || redirect.origin !== window.location.origin) {
+	// The server only issues HTTP callbacks when the administrator has opted in.
+	if (!["http:", "https:"].includes(redirect.protocol) || redirect.origin !== window.location.origin) {
 		throw new Error("cloudflare.oauth-origin");
 	}
 	if (redirect.href !== new URL("/api/cloudflare/oauth/callback", redirect.origin).href) {
