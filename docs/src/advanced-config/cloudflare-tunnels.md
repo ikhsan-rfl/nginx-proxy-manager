@@ -26,7 +26,13 @@ docker compose up -d --build
 
 NPM builds the UI from the checkout and checks for the latest stable Linux AMD64 or ARM64 `cloudflared` release on each container start. It verifies the SHA-256 digest published in the official GitHub release metadata before replacing its copy in the `/data` volume. If GitHub is unavailable or verification fails, NPM starts without changing the last verified copy; on a first start without a verified download, Quick Tunnels stay unavailable. Updates do not interrupt a running tunnel. No separate binary download, Cloudflare account, or inbound public port is needed.
 
-Open [the local admin UI](http://127.0.0.1:3081), then choose **Temporary link** from a Proxy Host's **Cloudflare Tunnel** menu. Use a destination reachable from the NPM container; for a service on the same Docker network, use its service name rather than `127.0.0.1`.
+Open [the local admin UI](http://127.0.0.1:81), then choose **Temporary link** from a Proxy Host's **Cloudflare Tunnel**
+menu. Use a destination reachable from the NPM container; for a service on the same Docker network, use its service name
+rather than `127.0.0.1`.
+
+The root Compose file maps ports `80` and `443` for proxy traffic and `81` for administration. Keep port `81` private.
+For local-only administration, change its mapping to `127.0.0.1:81:81`. Cloudflare Tunnels do not require opening
+any of these ports to the internet.
 
 To opt out of update checks, set `CLOUDFLARED_AUTO_UPDATE` to `"false"`; the saved binary remains usable. Other installations can opt in with `CLOUDFLARED_AUTO_UPDATE=true` and `CLOUDFLARED_PATH=/data/cloudflared/cloudflared`, or mount an official [cloudflared binary](https://developers.cloudflare.com/tunnel/downloads/) read-only and set `CLOUDFLARED_PATH` to that absolute path.
 
