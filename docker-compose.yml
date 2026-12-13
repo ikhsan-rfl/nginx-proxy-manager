@@ -17,12 +17,9 @@ services:
       # CLOUDFLARE_OAUTH_CLIENT_ID: "your-client-id"
       # CLOUDFLARE_OAUTH_CLIENT_SECRET: "${CLOUDFLARE_OAUTH_CLIENT_SECRET}" # client_secret_basic only
       # CLOUDFLARE_OAUTH_REDIRECT_URI: "https://npm-admin.example.com/api/cloudflare/oauth/callback"
-      # In Cloudflare OAuth clients, look for these API permissions:
-      #   Zone Zone Read (domain discovery), Cloudflare Tunnel Write, and DNS Write.
-      # Copy their exact OAuth scope IDs (not permission names) from Cloudflare's authenticated list:
-      # https://developers.cloudflare.com/api/iam/oauth-scopes/methods/list/
-      # CLOUDFLARE_OAUTH_SCOPES: "<zone-read-id> <tunnel-write-id> <dns-write-id>"
-      # If a required permission is unavailable as an OAuth scope, use Manual connection instead.
+      # Allow DNS Read and Edit, Zone Read, and Cloudflare One Connectors Read and Edit in the client.
+      # NPM uses these scopes automatically. Set this only to override the defaults:
+      # CLOUDFLARE_OAUTH_SCOPES: "dns.read dns.write zone.read teams-connectors.write teams-connectors.read"
     volumes:
       - npm-data:/data
       - npm-certs:/etc/letsencrypt

@@ -72,6 +72,8 @@ server environment variable.
 1. In Cloudflare, [register an OAuth client](https://developers.cloudflare.com/fundamentals/oauth/create-an-oauth-client/)
    for Authorization Code with PKCE (S256). Choose token authentication `none` for a public client (no secret), or
    `client_secret_basic` for a confidential client. This choice is separate from Cloudflare's client visibility setting.
+   Allow **DNS → Read and Edit**, **Zone → Read**, and **Cloudflare One Connectors → Read and Edit**. NPM requests
+   `dns.read dns.write zone.read teams-connectors.write teams-connectors.read` by default.
 2. Register the **exact HTTPS callback URI** on your private NPM admin origin, with the path
    `/api/cloudflare/oauth/callback`. For example: `https://npm-admin.example.com/api/cloudflare/oauth/callback`. The
    administrator's browser must be able to reach this origin over HTTPS, for example on a private network or over a VPN.
@@ -83,7 +85,7 @@ server environment variable.
    | --- | --- |
    | `CLOUDFLARE_OAUTH_CLIENT_ID` | The registered client ID. |
    | `CLOUDFLARE_OAUTH_REDIRECT_URI` | The exact HTTPS callback URI registered in Cloudflare. |
-   | `CLOUDFLARE_OAUTH_SCOPES` | The space-separated list of scopes allowed for your registered client. |
+   | `CLOUDFLARE_OAUTH_SCOPES` | Optional space-separated override. Leave unset to use the default scopes above. |
    | `CLOUDFLARE_OAUTH_CLIENT_SECRET` | Set only for a registered `client_secret_basic` client. Keep it server-side. |
 
 4. After applying the settings, sign in to NPM using the **same HTTPS origin** (scheme, hostname, and port) as the

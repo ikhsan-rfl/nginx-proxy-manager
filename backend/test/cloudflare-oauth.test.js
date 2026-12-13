@@ -16,11 +16,11 @@ const ZONE_C = "e".repeat(32);
 const ACCESS_TOKEN = "unit-test-access";
 const REFRESH_TOKEN = "unit-test-refresh";
 const NOW = 1_700_000_000_000;
-const ENV = {
+const DEFAULT_ENV = {
 	CLOUDFLARE_OAUTH_CLIENT_ID: "unit-test-client-id",
 	CLOUDFLARE_OAUTH_REDIRECT_URI: CALLBACK,
-	CLOUDFLARE_OAUTH_SCOPES: "zone.read offline_access",
 };
+const ENV = { ...DEFAULT_ENV, CLOUDFLARE_OAUTH_SCOPES: "zone.read offline_access" };
 
 const tokenResponse = (fields = {}) => {
 	return Response.json({ access_token: ACCESS_TOKEN, token_type: "bearer", ...fields });
@@ -75,7 +75,7 @@ test("OAuth is opt-in and accepts only an explicitly configured exact HTTPS call
 		`${CALLBACK}#`,
 		`${CALLBACK}/`,
 	]) {
-		const oauth = createCloudflareOAuth({ env: { ...ENV, CLOUDFLARE_OAUTH_REDIRECT_URI: url } });
+		const oauth = createCloudflareOAuth({ env: { ...DEFAULT_ENV, CLOUDFLARE_OAUTH_REDIRECT_URI: url } });
 		assert.equal(oauth.oauthConfigured(), false, url);
 		assert.throws(() => oauth.startOAuth(SESSION), /not configured/);
 	}
@@ -90,6 +90,15 @@ test("OAuth is opt-in and accepts only an explicitly configured exact HTTPS call
 			env: { ...ENV, CLOUDFLARE_OAUTH_SCOPES: "zone:read dns.write offline_access" },
 		}).oauthConfigured(),
 		true,
+	);
+});
+
+test("OAuth defaults to zone, DNS, and connector scopes when no override is configured", () => {
+	const oauth = createCloudflareOAuth({ env: DEFAULT_ENV });
+	assert.equal(oauth.oauthConfigured(), true);
+	assert.equal(
+		authorization(oauth).searchParams.get("scope"),
+		"dns.read dns.write zone.read teams-connectors.write teams-connectors.read",
 	);
 });
 
