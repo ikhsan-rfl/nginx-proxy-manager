@@ -459,7 +459,7 @@
 		"defaultMessage": "Sobivaid Cloudflare’i kontosid ei leitud. Kontrolli kontot ja OAuthi õigusi."
 	},
 	"cloudflare.oauth-origin": {
-		"defaultMessage": "Ava Nginx Proxy Manager samal HTTPS-aadressil, mis on määratud Cloudflare’i OAuthi tagasisuunamisel, ja proovi uuesti."
+		"defaultMessage": "Ava Nginx Proxy Manager samal aadressil, mis on määratud Cloudflare’i OAuthi tagasisuunamisel, ja proovi uuesti."
 	},
 	"cloudflare.oauth-restart": {
 		"defaultMessage": "Uuesti proovimiseks sulge see aken ja ühenda Cloudflare’iga uuesti."

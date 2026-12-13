@@ -459,7 +459,7 @@
 		"defaultMessage": "No eligible Cloudflare accounts were found. Check the account and OAuth scopes."
 	},
 	"cloudflare.oauth-origin": {
-		"defaultMessage": "Open Nginx Proxy Manager using the same HTTPS address as the configured Cloudflare OAuth callback, then try again."
+		"defaultMessage": "Open Nginx Proxy Manager using the same address as the configured Cloudflare OAuth callback, then try again."
 	},
 	"cloudflare.oauth-restart": {
 		"defaultMessage": "Close this dialog and connect to Cloudflare again to retry."

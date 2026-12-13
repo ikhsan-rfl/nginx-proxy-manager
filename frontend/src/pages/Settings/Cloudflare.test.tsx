@@ -412,31 +412,60 @@ describe("Cloudflare settings", () => {
 	it.each([
 		{
 			provider: "https://login.example.com",
+			browserOrigin: npmOrigin,
 			callbackUrl: `${npmOrigin}${callbackPath}`,
 			error: "Could not start Cloudflare authorization.",
 		},
 		{
 			provider: "https://dash.cloudflare.com",
+			browserOrigin: npmOrigin,
 			callbackUrl: `https://other-npm.example.com${callbackPath}`,
-			error: "using the same HTTPS address",
+			error: "using the same address",
 		},
-		{ provider: "https://dash.cloudflare.com", callbackUrl: `${npmOrigin}${callbackPath}`, error: null },
-	])("checks the authorization URL ($provider, $callbackUrl)", async ({ provider, callbackUrl, error }) => {
-		oauthAvailable = true;
-		authorizationUrl = `${provider}/oauth2/auth?${new URLSearchParams({ redirect_uri: callbackUrl })}`;
-		const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
-		renderSettingsPage();
-		const start = screen.getByRole("button", { name: "Connect to Cloudflare" });
-		await waitFor(() => expect(start).toBeEnabled());
-		fireEvent.click(start);
+		{
+			provider: "https://dash.cloudflare.com",
+			browserOrigin: npmOrigin,
+			callbackUrl: `http://npm.example.com${callbackPath}`,
+			error: "using the same address",
+		},
+		{
+			provider: "https://dash.cloudflare.com",
+			browserOrigin: "http://npm.example.com:81",
+			callbackUrl: `http://npm.example.com:3081${callbackPath}`,
+			error: "using the same address",
+		},
+		{
+			provider: "https://dash.cloudflare.com",
+			browserOrigin: "http://npm.example.com:81",
+			callbackUrl: `http://npm.example.com:81${callbackPath}`,
+			error: null,
+		},
+		{
+			provider: "https://dash.cloudflare.com",
+			browserOrigin: npmOrigin,
+			callbackUrl: `${npmOrigin}${callbackPath}`,
+			error: null,
+		},
+	])(
+		"checks the authorization URL ($provider, $callbackUrl)",
+		async ({ provider, browserOrigin, callbackUrl, error }) => {
+			(window as unknown as HappyDOMWindow).happyDOM.setURL(`${browserOrigin}${settingsPath}`);
+			oauthAvailable = true;
+			authorizationUrl = `${provider}/oauth2/auth?${new URLSearchParams({ redirect_uri: callbackUrl })}`;
+			const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
+			renderSettingsPage();
+			const start = screen.getByRole("button", { name: "Connect to Cloudflare" });
+			await waitFor(() => expect(start).toBeEnabled());
+			fireEvent.click(start);
 
-		if (error) {
-			expect(await screen.findByRole("alert")).toHaveTextContent(error);
-			expect(assign).not.toHaveBeenCalled();
-		} else {
-			await waitFor(() => expect(assign).toHaveBeenCalledWith(authorizationUrl));
-		}
-	});
+			if (error) {
+				expect(await screen.findByRole("alert")).toHaveTextContent(error);
+				expect(assign).not.toHaveBeenCalled();
+			} else {
+				await waitFor(() => expect(assign).toHaveBeenCalledWith(authorizationUrl));
+			}
+		},
+	);
 
 	it("does not load Cloudflare settings or exchange callbacks for non-admin users", async () => {
 		window.history.replaceState(null, "", `${settingsPath}#${callbackFragment}`);

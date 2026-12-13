@@ -459,7 +459,7 @@
 		"defaultMessage": "Không tìm thấy tài khoản Cloudflare phù hợp. Hãy kiểm tra tài khoản và các phạm vi OAuth."
 	},
 	"cloudflare.oauth-origin": {
-		"defaultMessage": "Mở Nginx Proxy Manager bằng cùng địa chỉ HTTPS đã cấu hình cho URI gọi lại OAuth của Cloudflare, rồi thử lại."
+		"defaultMessage": "Mở Nginx Proxy Manager bằng cùng địa chỉ đã cấu hình cho URI gọi lại OAuth của Cloudflare, rồi thử lại."
 	},
 	"cloudflare.oauth-restart": {
 		"defaultMessage": "Đóng hộp thoại này rồi kết nối lại với Cloudflare để thử lại."
