@@ -257,6 +257,201 @@
 	"certificates.request.title": {
 		"defaultMessage": "Yêu cầu chứng chỉ mới"
 	},
+	"cloudflare.account": {
+		"defaultMessage": "Tài khoản Cloudflare"
+	},
+	"cloudflare.account-id": {
+		"defaultMessage": "ID tài khoản Cloudflare"
+	},
+	"cloudflare.account-name": {
+		"defaultMessage": "Tên tài khoản"
+	},
+	"cloudflare.account-name-required": {
+		"defaultMessage": "Nhập tên cho tài khoản này."
+	},
+	"cloudflare.account-token-missing": {
+		"defaultMessage": "Mã thông báo API của tài khoản này chưa được cấu hình trên máy chủ."
+	},
+	"cloudflare.accounts": {
+		"defaultMessage": "Các tài khoản Cloudflare"
+	},
+	"cloudflare.accounts-load-failed": {
+		"defaultMessage": "Không thể tải danh sách tài khoản Cloudflare."
+	},
+	"cloudflare.add-account": {
+		"defaultMessage": "Thêm tài khoản"
+	},
+	"cloudflare.add-domain": {
+		"defaultMessage": "Thêm tên miền"
+	},
+	"cloudflare.choose-account": {
+		"defaultMessage": "Chọn một tài khoản"
+	},
+	"cloudflare.confirm-exposure": {
+		"defaultMessage": "Tôi hiểu rằng dịch vụ sẽ có thể truy cập từ Internet."
+	},
+	"cloudflare.confirm-named": {
+		"defaultMessage": "Công bố {hostname} sẽ cho phép truy cập dịch vụ này từ Internet. Chỉ tiếp tục nếu có thể công khai dịch vụ một cách an toàn."
+	},
+	"cloudflare.confirm-quick": {
+		"defaultMessage": "Bắt đầu chia sẻ sẽ tạo một URL công khai. Bất kỳ ai có URL đều có thể truy cập dịch vụ. Chỉ tiếp tục nếu có thể công khai dịch vụ một cách an toàn."
+	},
+	"cloudflare.delete-account": {
+		"defaultMessage": "Xóa tài khoản Cloudflare"
+	},
+	"cloudflare.delete-account-description": {
+		"defaultMessage": "Xóa {name} khỏi Nginx Proxy Manager? Trước tiên hãy hủy công bố các tên miền hoặc hoàn tất việc dọn dẹp của tài khoản này."
+	},
+	"cloudflare.domain-name": {
+		"defaultMessage": "Tên miền"
+	},
+	"cloudflare.domain-name-required": {
+		"defaultMessage": "Nhập tên cho từng tên miền."
+	},
+	"cloudflare.domains": {
+		"defaultMessage": "Danh sách tên miền"
+	},
+	"cloudflare.duplicate-account": {
+		"defaultMessage": "Đã có tài khoản mang tên này. Hãy dùng tên khác."
+	},
+	"cloudflare.duplicate-domain": {
+		"defaultMessage": "{domain} đã có trong danh sách của tài khoản này."
+	},
+	"cloudflare.duration": {
+		"defaultMessage": "Dừng chia sẻ sau"
+	},
+	"cloudflare.edit-account": {
+		"defaultMessage": "Chỉnh sửa tài khoản Cloudflare"
+	},
+	"cloudflare.expired": {
+		"defaultMessage": "Liên kết đã hết hạn. Hãy chờ máy chủ dọn dẹp xong hoặc dừng chia sẻ ngay."
+	},
+	"cloudflare.expires": {
+		"defaultMessage": "Dự kiến dừng chia sẻ lúc {time}."
+	},
+	"cloudflare.host-disabled": {
+		"defaultMessage": "Bật máy chủ proxy này trước khi chia sẻ qua đường hầm. Bạn vẫn có thể hủy chia sẻ hiện tại."
+	},
+	"cloudflare.hostname": {
+		"defaultMessage": "Tên máy chủ công khai"
+	},
+	"cloudflare.invalid-account-id": {
+		"defaultMessage": "Nhập ID tài khoản Cloudflare gồm 32 ký tự thập lục phân."
+	},
+	"cloudflare.invalid-domain": {
+		"defaultMessage": "Nhập tên miền hợp lệ thay cho {domain}."
+	},
+	"cloudflare.invalid-token-environment": {
+		"defaultMessage": "Nhập tên biến môi trường bắt đầu bằng {prefix} và kết thúc bằng 1 đến 48 chữ in hoa, chữ số hoặc dấu gạch dưới."
+	},
+	"cloudflare.invalid-tunnel-id": {
+		"defaultMessage": "Nhập ID đường hầm có tên theo định dạng UUID."
+	},
+	"cloudflare.invalid-zone-id": {
+		"defaultMessage": "Nhập ID vùng gồm 32 ký tự thập lục phân cho {domain}."
+	},
+	"cloudflare.matching-domain": {
+		"defaultMessage": "Tên miền khớp: {domain}"
+	},
+	"cloudflare.minutes": {
+		"defaultMessage": "{count, number} phút"
+	},
+	"cloudflare.named": {
+		"defaultMessage": "Tên miền tùy chỉnh"
+	},
+	"cloudflare.named-description": {
+		"defaultMessage": "Công bố tên máy chủ của máy chủ proxy này qua một đường hầm Cloudflare đã được cấu hình."
+	},
+	"cloudflare.named-unavailable": {
+		"defaultMessage": "Máy chủ này không hỗ trợ đường hầm có tên. Hãy kiểm tra cấu hình máy chủ."
+	},
+	"cloudflare.no-accounts": {
+		"defaultMessage": "Chưa có tài khoản. Thêm tài khoản cùng các tên miền bạn muốn công bố."
+	},
+	"cloudflare.no-matching-domain": {
+		"defaultMessage": "Không có tên máy chủ nào của máy chủ proxy này khớp với tên miền của tài khoản. Chọn tài khoản khác hoặc cập nhật tên miền trong phần Cài đặt."
+	},
+	"cloudflare.open-settings": {
+		"defaultMessage": "Mở cài đặt Cloudflare"
+	},
+	"cloudflare.public-url": {
+		"defaultMessage": "URL công khai"
+	},
+	"cloudflare.publication-account": {
+		"defaultMessage": "Tài khoản Cloudflare: {name}"
+	},
+	"cloudflare.publications-load-failed": {
+		"defaultMessage": "Không thể tải trạng thái đường hầm."
+	},
+	"cloudflare.publish": {
+		"defaultMessage": "Công bố tên miền"
+	},
+	"cloudflare.quick": {
+		"defaultMessage": "Liên kết tạm thời"
+	},
+	"cloudflare.quick-description": {
+		"defaultMessage": "Chia sẻ máy chủ proxy này qua liên kết trycloudflare.com tạm thời. Không cần tài khoản Cloudflare."
+	},
+	"cloudflare.quick-unavailable": {
+		"defaultMessage": "Máy chủ này không hỗ trợ đường hầm nhanh. Hãy kiểm tra cấu hình máy chủ."
+	},
+	"cloudflare.remove-domain": {
+		"defaultMessage": "Xóa tên miền {count}"
+	},
+	"cloudflare.request-failed": {
+		"defaultMessage": "Yêu cầu Cloudflare thất bại. Hãy thử lại."
+	},
+	"cloudflare.retry": {
+		"defaultMessage": "Thử lại"
+	},
+	"cloudflare.retry-cleanup": {
+		"defaultMessage": "Thử dọn dẹp lại"
+	},
+	"cloudflare.settings": {
+		"defaultMessage": "Cài đặt Cloudflare"
+	},
+	"cloudflare.settings-description": {
+		"defaultMessage": "Thêm tài khoản có đường hầm Cloudflare sẵn có và các vùng DNS bạn muốn dùng để công bố."
+	},
+	"cloudflare.start": {
+		"defaultMessage": "Bắt đầu chia sẻ"
+	},
+	"cloudflare.status-active": {
+		"defaultMessage": "Đường hầm đang hoạt động."
+	},
+	"cloudflare.status-cleanup": {
+		"defaultMessage": "Cần dọn dẹp. Lưu lượng truy cập có thể vẫn đến dịch vụ này."
+	},
+	"cloudflare.status-pending": {
+		"defaultMessage": "Thao tác đường hầm đang chờ xử lý. Đang chờ máy chủ hoàn tất."
+	},
+	"cloudflare.stop": {
+		"defaultMessage": "Dừng chia sẻ"
+	},
+	"cloudflare.title": {
+		"defaultMessage": "Đường hầm Cloudflare"
+	},
+	"cloudflare.token-configured": {
+		"defaultMessage": "Đã cấu hình mã thông báo"
+	},
+	"cloudflare.token-environment": {
+		"defaultMessage": "Biến môi trường cho mã thông báo API"
+	},
+	"cloudflare.token-help": {
+		"defaultMessage": "Chỉ nhập tên biến môi trường trên máy chủ bắt đầu bằng {prefix}, không nhập giá trị mã thông báo."
+	},
+	"cloudflare.token-not-configured": {
+		"defaultMessage": "Chưa cấu hình mã thông báo"
+	},
+	"cloudflare.tunnel-id": {
+		"defaultMessage": "ID đường hầm có tên"
+	},
+	"cloudflare.unpublish": {
+		"defaultMessage": "Hủy công bố tên miền"
+	},
+	"cloudflare.zone-id": {
+		"defaultMessage": "ID vùng Cloudflare"
+	},
 	"column.access": {
 		"defaultMessage": "Truy cập"
 	},

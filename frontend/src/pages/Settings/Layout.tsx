@@ -1,7 +1,14 @@
+import cn from "classnames";
+import { Link, useSearchParams } from "react-router-dom";
+import { cloudflareSettingsPath } from "src/hooks/useCloudflare";
 import { T } from "src/locale";
+import Cloudflare from "./Cloudflare";
 import DefaultSite from "./DefaultSite";
 
 export default function Layout() {
+	const [params] = useSearchParams();
+	const showCloudflare = params.get("tab") === "cloudflare";
+	const settingsLink = "list-group-item list-group-item-action d-flex align-items-center";
 	// Taken from https://preview.tabler.io/settings.html
 	// Refer to that when updating this content
 
@@ -20,18 +27,25 @@ export default function Layout() {
 					<div className="col-12 col-md-3 border-end">
 						<div className="card-body mt-0 pt-0">
 							<div className="list-group list-group-transparent">
-								<a
-									href="#"
-									className="list-group-item list-group-item-action d-flex align-items-center active"
-									onClick={(e) => e.preventDefault()}
+								<Link
+									className={cn(settingsLink, { active: !showCloudflare })}
+									aria-current={!showCloudflare ? "page" : undefined}
+									to="/settings"
 								>
 									<T id="settings.default-site" />
-								</a>
+								</Link>
+								<Link
+									className={cn(settingsLink, { active: showCloudflare })}
+									aria-current={showCloudflare ? "page" : undefined}
+									to={cloudflareSettingsPath}
+								>
+									<T id="cloudflare.settings" />
+								</Link>
 							</div>
 						</div>
 					</div>
 					<div className="col-12 col-md-9 d-flex flex-column">
-						<DefaultSite />
+						{showCloudflare ? <Cloudflare /> : <DefaultSite />}
 					</div>
 				</div>
 			</div>

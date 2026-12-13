@@ -46,6 +46,9 @@ for loc in "${locations[@]}"; do
 	chownit "$loc"
 done
 
+# An existing data volume may already have the correct owner while this directory is new.
+chownit "/data/nginx/cloudflare" false
+
 # Ensure the JWT key file is owned by the runtime user, even when the /data
 # directory ownership already matches PUID:PGID (chownit skips recursion then)
 if [ -f /data/keys.json ]; then

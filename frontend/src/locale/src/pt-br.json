@@ -257,6 +257,201 @@
 	"certificates.request.title": {
 		"defaultMessage": "Solicitar um novo Certificado"
 	},
+	"cloudflare.account": {
+		"defaultMessage": "Conta da Cloudflare"
+	},
+	"cloudflare.account-id": {
+		"defaultMessage": "ID da conta da Cloudflare"
+	},
+	"cloudflare.account-name": {
+		"defaultMessage": "Nome da conta"
+	},
+	"cloudflare.account-name-required": {
+		"defaultMessage": "Informe um nome para esta conta."
+	},
+	"cloudflare.account-token-missing": {
+		"defaultMessage": "O token de API desta conta não está configurado no servidor."
+	},
+	"cloudflare.accounts": {
+		"defaultMessage": "Contas da Cloudflare"
+	},
+	"cloudflare.accounts-load-failed": {
+		"defaultMessage": "Não foi possível carregar as contas da Cloudflare."
+	},
+	"cloudflare.add-account": {
+		"defaultMessage": "Adicionar conta"
+	},
+	"cloudflare.add-domain": {
+		"defaultMessage": "Adicionar domínio"
+	},
+	"cloudflare.choose-account": {
+		"defaultMessage": "Selecione uma conta"
+	},
+	"cloudflare.confirm-exposure": {
+		"defaultMessage": "Entendo que isso tornará o serviço acessível pela internet."
+	},
+	"cloudflare.confirm-named": {
+		"defaultMessage": "Publicar {hostname} torna este serviço acessível pela internet. Só continue se for seguro expor o serviço."
+	},
+	"cloudflare.confirm-quick": {
+		"defaultMessage": "Ao iniciar o compartilhamento, será criada uma URL pública. Qualquer pessoa com a URL pode acessar o serviço. Só continue se for seguro expô-lo."
+	},
+	"cloudflare.delete-account": {
+		"defaultMessage": "Remover conta da Cloudflare"
+	},
+	"cloudflare.delete-account-description": {
+		"defaultMessage": "Remover {name} do Nginx Proxy Manager? Antes, despublique os domínios dessa conta ou conclua a limpeza."
+	},
+	"cloudflare.domain-name": {
+		"defaultMessage": "Nome de domínio"
+	},
+	"cloudflare.domain-name-required": {
+		"defaultMessage": "Informe um nome para cada domínio."
+	},
+	"cloudflare.domains": {
+		"defaultMessage": "Domínios"
+	},
+	"cloudflare.duplicate-account": {
+		"defaultMessage": "Já existe uma conta com esse nome. Use outro nome."
+	},
+	"cloudflare.duplicate-domain": {
+		"defaultMessage": "{domain} já está na lista desta conta."
+	},
+	"cloudflare.duration": {
+		"defaultMessage": "Parar de compartilhar após"
+	},
+	"cloudflare.edit-account": {
+		"defaultMessage": "Editar conta da Cloudflare"
+	},
+	"cloudflare.expired": {
+		"defaultMessage": "O link expirou. Aguarde o servidor concluir a limpeza ou pare de compartilhar agora."
+	},
+	"cloudflare.expires": {
+		"defaultMessage": "O compartilhamento está programado para terminar em {time}."
+	},
+	"cloudflare.host-disabled": {
+		"defaultMessage": "Ative este host de proxy antes de iniciar uma nova publicação por túnel. Ainda é possível remover uma publicação existente."
+	},
+	"cloudflare.hostname": {
+		"defaultMessage": "Nome de host público"
+	},
+	"cloudflare.invalid-account-id": {
+		"defaultMessage": "Informe um ID de conta da Cloudflare com 32 caracteres hexadecimais."
+	},
+	"cloudflare.invalid-domain": {
+		"defaultMessage": "Informe um nome de domínio válido no lugar de {domain}."
+	},
+	"cloudflare.invalid-token-environment": {
+		"defaultMessage": "Informe uma variável de ambiente que comece com {prefix} e termine com 1 a 48 letras maiúsculas, dígitos ou sublinhados."
+	},
+	"cloudflare.invalid-tunnel-id": {
+		"defaultMessage": "Informe o ID do túnel nomeado no formato UUID."
+	},
+	"cloudflare.invalid-zone-id": {
+		"defaultMessage": "Informe um ID de zona com 32 caracteres hexadecimais para {domain}."
+	},
+	"cloudflare.matching-domain": {
+		"defaultMessage": "Domínio correspondente: {domain}"
+	},
+	"cloudflare.minutes": {
+		"defaultMessage": "{count, number} minutos"
+	},
+	"cloudflare.named": {
+		"defaultMessage": "Domínio personalizado"
+	},
+	"cloudflare.named-description": {
+		"defaultMessage": "Publique um nome deste host de proxy por um túnel da Cloudflare já configurado."
+	},
+	"cloudflare.named-unavailable": {
+		"defaultMessage": "Os túneis nomeados não estão disponíveis neste servidor. Verifique a configuração do servidor."
+	},
+	"cloudflare.no-accounts": {
+		"defaultMessage": "Ainda não há contas. Adicione uma conta com os domínios que deseja publicar."
+	},
+	"cloudflare.no-matching-domain": {
+		"defaultMessage": "Nenhum nome deste host de proxy corresponde aos domínios da conta. Selecione outra conta ou atualize os domínios nas Configurações."
+	},
+	"cloudflare.open-settings": {
+		"defaultMessage": "Abrir configurações da Cloudflare"
+	},
+	"cloudflare.public-url": {
+		"defaultMessage": "URL pública"
+	},
+	"cloudflare.publication-account": {
+		"defaultMessage": "Conta da Cloudflare: {name}"
+	},
+	"cloudflare.publications-load-failed": {
+		"defaultMessage": "Não foi possível carregar o status do túnel."
+	},
+	"cloudflare.publish": {
+		"defaultMessage": "Publicar domínio"
+	},
+	"cloudflare.quick": {
+		"defaultMessage": "Link temporário"
+	},
+	"cloudflare.quick-description": {
+		"defaultMessage": "Compartilhe este host de proxy com um link temporário trycloudflare.com. Não é necessário ter uma conta na Cloudflare."
+	},
+	"cloudflare.quick-unavailable": {
+		"defaultMessage": "Os túneis rápidos não estão disponíveis neste servidor. Verifique a configuração do servidor."
+	},
+	"cloudflare.remove-domain": {
+		"defaultMessage": "Remover domínio {count}"
+	},
+	"cloudflare.request-failed": {
+		"defaultMessage": "A solicitação da Cloudflare falhou. Tente novamente."
+	},
+	"cloudflare.retry": {
+		"defaultMessage": "Tentar novamente"
+	},
+	"cloudflare.retry-cleanup": {
+		"defaultMessage": "Tentar limpar novamente"
+	},
+	"cloudflare.settings": {
+		"defaultMessage": "Cloudflare"
+	},
+	"cloudflare.settings-description": {
+		"defaultMessage": "Adicione uma conta com um túnel existente na Cloudflare e as zonas DNS em que deseja publicar."
+	},
+	"cloudflare.start": {
+		"defaultMessage": "Iniciar compartilhamento"
+	},
+	"cloudflare.status-active": {
+		"defaultMessage": "O túnel está ativo."
+	},
+	"cloudflare.status-cleanup": {
+		"defaultMessage": "É necessário concluir a limpeza. O tráfego ainda pode chegar ao serviço."
+	},
+	"cloudflare.status-pending": {
+		"defaultMessage": "Operação do túnel pendente. Aguardando o servidor concluir."
+	},
+	"cloudflare.stop": {
+		"defaultMessage": "Parar de compartilhar"
+	},
+	"cloudflare.title": {
+		"defaultMessage": "Túnel da Cloudflare"
+	},
+	"cloudflare.token-configured": {
+		"defaultMessage": "Token configurado"
+	},
+	"cloudflare.token-environment": {
+		"defaultMessage": "Variável de ambiente do token de API"
+	},
+	"cloudflare.token-help": {
+		"defaultMessage": "Informe o nome da variável de ambiente no servidor que começa com {prefix}, nunca o valor do token."
+	},
+	"cloudflare.token-not-configured": {
+		"defaultMessage": "Token não configurado"
+	},
+	"cloudflare.tunnel-id": {
+		"defaultMessage": "ID do túnel nomeado"
+	},
+	"cloudflare.unpublish": {
+		"defaultMessage": "Despublicar domínio"
+	},
+	"cloudflare.zone-id": {
+		"defaultMessage": "ID da zona da Cloudflare"
+	},
 	"column.access": {
 		"defaultMessage": "Acesso"
 	},

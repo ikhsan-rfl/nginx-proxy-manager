@@ -1,0 +1,177 @@
+{
+	"$defs": {
+		"account_input": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				},
+				"account_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{32}$"
+				},
+				"tunnel_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
+				},
+				"token_environment": {
+					"type": "string",
+					"pattern": "^CLOUDFLARE_API_TOKEN_[A-Z0-9_]{1,48}$"
+				},
+				"domains": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 25,
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 3,
+								"maxLength": 254
+							},
+							"zone_id": {
+								"type": "string",
+								"pattern": "^[a-f0-9]{32}$"
+							}
+						},
+						"required": [
+							"name",
+							"zone_id"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"name",
+				"account_id",
+				"tunnel_id",
+				"token_environment",
+				"domains"
+			],
+			"additionalProperties": false
+		},
+		"account": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 2147483647
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				},
+				"account_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{32}$"
+				},
+				"tunnel_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
+				},
+				"token_environment": {
+					"type": "string",
+					"pattern": "^CLOUDFLARE_API_TOKEN_[A-Z0-9_]{1,48}$"
+				},
+				"domains": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 25,
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 3,
+								"maxLength": 254
+							},
+							"zone_id": {
+								"type": "string",
+								"pattern": "^[a-f0-9]{32}$"
+							}
+						},
+						"required": [
+							"name",
+							"zone_id"
+						],
+						"additionalProperties": false
+					}
+				},
+				"token_configured": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"account_id",
+				"tunnel_id",
+				"token_environment",
+				"domains",
+				"token_configured"
+			],
+			"additionalProperties": false
+		},
+		"publication": {
+			"type": "object",
+			"properties": {
+				"hostname": {
+					"anyOf": [
+						{
+							"type": "string",
+							"minLength": 3,
+							"maxLength": 254
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"account_id": {
+					"anyOf": [
+						{
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 2147483647
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"status": {
+					"type": "string",
+					"enum": [
+						"pending",
+						"active",
+						"cleanup_required"
+					]
+				},
+				"expires_on": {
+					"anyOf": [
+						{
+							"type": "string",
+							"format": "date-time"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			},
+			"required": [
+				"hostname",
+				"account_id",
+				"status",
+				"expires_on"
+			],
+			"additionalProperties": false
+		}
+	}
+}
