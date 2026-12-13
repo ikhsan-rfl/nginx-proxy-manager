@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/**
+!docker/
+!docker/**
+!frontend/
+!frontend/**
+**/node_modules
+**/.env*
+backend/config/*.json
+!backend/config/default.json
+!backend/config/sqlite-test-db.json

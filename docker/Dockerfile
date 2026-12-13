@@ -1,11 +1,20 @@
 # This is a Dockerfile intended to be built using `docker buildx`
 # for multi-arch support. Building with `docker build` may have unexpected results.
 
-# This file assumes that the frontend has been built using ./scripts/frontend-build
+# The default target uses a prebuilt frontend. The source-build target builds it here.
 
 ARG BASE_IMAGE=nginxproxymanager/nginx-full:certbot-node
 FROM nginxproxymanager/testca AS testca
-FROM $BASE_IMAGE
+
+FROM --platform=$BUILDPLATFORM $BASE_IMAGE AS frontend-build
+ENV NODE_OPTIONS="--openssl-legacy-provider"
+WORKDIR /frontend
+COPY frontend/package.json frontend/yarn.lock ./
+RUN yarn install --frozen-lockfile --non-interactive
+COPY frontend/ ./
+RUN yarn locale-compile && yarn build
+
+FROM $BASE_IMAGE AS npm-base
 
 ARG TARGETPLATFORM
 ARG BUILD_VERSION
@@ -38,7 +47,6 @@ RUN /tmp/install-s6 "${TARGETPLATFORM}" && rm -f /tmp/install-s6
 EXPOSE 80 81 443
 
 COPY backend       /app
-COPY frontend/dist /app/frontend
 COPY docker/rootfs /
 
 # Copy test CA cert for use in container and add to trusted certs from a self-signed CA
@@ -64,3 +72,10 @@ LABEL org.label-schema.schema-version="1.0" \
 	org.label-schema.url="https://github.com/jc21/nginx-proxy-manager" \
 	org.label-schema.vcs-url="https://github.com/jc21/nginx-proxy-manager.git" \
 	org.label-schema.cmd="docker run --rm -ti jc21/nginx-proxy-manager:latest"
+
+FROM npm-base AS source-build
+COPY --from=frontend-build /frontend/dist /app/frontend
+
+# Keep the existing prebuilt-frontend image as the default target.
+FROM npm-base AS production
+COPY frontend/dist /app/frontend

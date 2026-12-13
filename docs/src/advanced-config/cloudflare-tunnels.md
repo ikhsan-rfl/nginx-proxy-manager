@@ -16,7 +16,19 @@ Leave the tunnel's published routes to NPM. A fresh configuration or a final `ht
 
 ## Quick Tunnels
 
-Mount an official [cloudflared binary](https://developers.cloudflare.com/tunnel/downloads/) for your container's architecture read-only inside the NPM container, and set `CLOUDFLARED_PATH` to its absolute path. NPM does not install or update the binary. Choose **Temporary link** on a Proxy Host, select a duration, and start. The link is accountless, expires when stopped or after the chosen duration, and is not restarted after an NPM restart. Cloudflare [limits Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) to development and testing.
+From the repository root, start the standalone Quick Tunnel stack:
+
+```sh
+docker compose -f compose.quick.yml up -d --build
+```
+
+NPM builds the UI from the checkout and checks for the latest stable Linux AMD64 or ARM64 `cloudflared` release on each container start. It verifies the SHA-256 digest published in the official GitHub release metadata before replacing its copy in the `/data` volume. If GitHub is unavailable or verification fails, NPM starts without changing the last verified copy; on a first start without a verified download, Quick Tunnels stay unavailable. Updates do not interrupt a running tunnel. No separate binary download, Cloudflare account, or inbound public port is needed.
+
+Open [the local admin UI](http://127.0.0.1:3081), then choose **Temporary link** from a Proxy Host's **Cloudflare Tunnel** menu. Use a destination reachable from the NPM container; for a service on the same Docker network, use its service name rather than `127.0.0.1`.
+
+To opt out of update checks, set `CLOUDFLARED_AUTO_UPDATE` to `"false"`; the saved binary remains usable. Other installations can opt in with `CLOUDFLARED_AUTO_UPDATE=true` and `CLOUDFLARED_PATH=/data/cloudflared/cloudflared`, or mount an official [cloudflared binary](https://developers.cloudflare.com/tunnel/downloads/) read-only and set `CLOUDFLARED_PATH` to that absolute path.
+
+Choose a duration and start sharing. The link expires when stopped or after the chosen duration, and is not restarted after an NPM restart. Cloudflare [limits Quick Tunnels](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) to development and testing.
 
 ## First-version limits
 
