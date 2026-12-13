@@ -1,0 +1,21 @@
+services:
+  app:
+    image: npm-cloudflare:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: source-build
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3081:81"
+    environment:
+      DB_SQLITE_FILE: /data/database.sqlite
+      CLOUDFLARED_AUTO_UPDATE: "true"
+      CLOUDFLARED_PATH: /data/cloudflared/cloudflared
+    volumes:
+      - npm-data:/data
+      - npm-certs:/etc/letsencrypt
+
+volumes:
+  npm-data:
+  npm-certs:
