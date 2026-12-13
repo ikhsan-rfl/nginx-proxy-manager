@@ -19,7 +19,7 @@ Leave the tunnel's published routes to NPM. A fresh configuration or a final `ht
 From the repository root, start the standalone Quick Tunnel stack:
 
 ```sh
-docker compose -f compose.quick.yml up -d --build
+docker compose up -d --build
 ```
 
 NPM builds the UI from the checkout and checks for the latest stable Linux AMD64 or ARM64 `cloudflared` release on each container start. It verifies the SHA-256 digest published in the official GitHub release metadata before replacing its copy in the `/data` volume. If GitHub is unavailable or verification fails, NPM starts without changing the last verified copy; on a first start without a verified download, Quick Tunnels stay unavailable. Updates do not interrupt a running tunnel. No separate binary download, Cloudflare account, or inbound public port is needed.
