@@ -4,6 +4,7 @@ import errs from "./error.js";
 
 const AUTHORIZE_URL = "https://dash.cloudflare.com/oauth2/auth";
 const TOKEN_URL = "https://dash.cloudflare.com/oauth2/token";
+const DEFAULT_SCOPES = "dns.read dns.write zone.read teams-connectors.write teams-connectors.read";
 const CALLBACK_URI = /^https:\/\/[^/?#@\\\s]+\/api\/cloudflare\/oauth\/callback$/;
 const FLOW_ID = /^[A-Za-z0-9_-]{43}$/;
 const AUTHORIZATION_CODE = /^[!-~]{1,2048}$/;
@@ -25,7 +26,7 @@ function readConfig(env) {
 	const clientId = env.CLOUDFLARE_OAUTH_CLIENT_ID ?? "";
 	const clientSecret = env.CLOUDFLARE_OAUTH_CLIENT_SECRET ?? "";
 	const redirectUri = env.CLOUDFLARE_OAUTH_REDIRECT_URI ?? "";
-	const configuredScopes = env.CLOUDFLARE_OAUTH_SCOPES?.trim() ?? "";
+	const configuredScopes = env.CLOUDFLARE_OAUTH_SCOPES?.trim() ?? DEFAULT_SCOPES;
 	if (
 		!visible(clientId, 256) ||
 		clientId.includes(" ") ||
