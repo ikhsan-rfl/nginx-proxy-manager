@@ -13,7 +13,7 @@
 	],
 	"post": {
 		"operationId": "publishCloudflareDomain",
-		"summary": "Publish an existing Proxy Host hostname on a dedicated named tunnel",
+		"summary": "Publish an existing Proxy Host hostname on a named tunnel",
 		"tags": [
 			"cloudflare"
 		],
@@ -50,24 +50,46 @@
 			"content": {
 				"application/json": {
 					"schema": {
-						"type": "object",
-						"properties": {
-							"account_id": {
-								"type": "integer",
-								"minimum": 1,
-								"maximum": 2147483647
+						"oneOf": [
+							{
+								"type": "object",
+								"properties": {
+									"account_id": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 2147483647
+									},
+									"hostname": {
+										"type": "string",
+										"minLength": 3,
+										"maxLength": 254
+									}
+								},
+								"required": [
+									"account_id",
+									"hostname"
+								],
+								"additionalProperties": false
 							},
-							"hostname": {
-								"type": "string",
-								"minLength": 3,
-								"maxLength": 254
+							{
+								"type": "object",
+								"properties": {
+									"connection_id": {
+										"$ref": "../../components/cloudflare.json#/$defs/connection_id"
+									},
+									"hostname": {
+										"type": "string",
+										"minLength": 3,
+										"maxLength": 254
+									}
+								},
+								"required": [
+									"connection_id",
+									"hostname"
+								],
+								"additionalProperties": false
 							}
-						},
-						"required": [
-							"account_id",
-							"hostname"
-						],
-						"additionalProperties": false
+						]
 					}
 				}
 			}

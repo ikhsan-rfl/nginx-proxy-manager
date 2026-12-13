@@ -1,0 +1,48 @@
+{
+	"parameters": [
+		{
+			"name": "connectionID",
+			"in": "path",
+			"required": true,
+			"schema": {
+				"$ref": "../../components/cloudflare.json#/$defs/connection_id"
+			}
+		}
+	],
+	"delete": {
+		"operationId": "deleteCloudflareConnection",
+		"summary": "Remove a managed Cloudflare connection",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Conflict or Cloudflare API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Connection not found"
+			}
+		}
+	}
+}

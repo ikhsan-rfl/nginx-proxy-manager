@@ -60,10 +60,14 @@ app.use("/", mainRoutes);
 // production error handler
 // no stacktraces leaked to user
 app.use((err, req, res, _) => {
+	const path = req.baseUrl + req.path;
+	// Cloudflare requests handle credentials. The body parser runs before the router and can quote invalid JSON.
+	const cloudflareRequest = /^\/(?:api\/)?cloudflare(?:\/|$)/i.test(path);
+	const parseFailed = cloudflareRequest && err.type === "entity.parse.failed";
 	const payload = {
 		error: {
 			code: err.status || 500,
-			message: err.public ? err.message : "Internal Error",
+			message: parseFailed ? "Invalid JSON request body." : err.public ? err.message : "Internal Error",
 		},
 	};
 
@@ -71,7 +75,7 @@ app.use((err, req, res, _) => {
 		payload.error.message_i18n = err.message_i18n;
 	}
 
-	if (isDebugMode() || (req.baseUrl + req.path).includes("nginx/certificates")) {
+	if (!cloudflareRequest && (isDebugMode() || path.includes("nginx/certificates"))) {
 		payload.debug = {
 			stack: typeof err.stack !== "undefined" && err.stack ? err.stack.split("\n") : null,
 			previous: err.previous,
@@ -79,7 +83,9 @@ app.use((err, req, res, _) => {
 	}
 
 	// Not every error is worth logging - but this is good for now until it gets annoying.
-	if (typeof err.stack !== "undefined" && err.stack) {
+	if (cloudflareRequest) {
+		if (!err.public && (err.status ?? 500) >= 500) logger.warn("Cloudflare request failed.");
+	} else if (err.stack) {
 		debug(logger, err.stack);
 		if (typeof err.public === "undefined" || !err.public) {
 			logger.warn(err.message);

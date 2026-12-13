@@ -14,6 +14,7 @@ import {
 	cloudflareHostnames,
 	normalizeCloudflareDomain,
 	useCloudflareAccounts,
+	useCloudflareConnections,
 	useCloudflarePublications,
 	useSetCloudflarePublication,
 } from "src/hooks/useCloudflare";
@@ -111,12 +112,13 @@ function PublicationDetails({
 	children,
 }: PublicationDetailsProps) {
 	const id = useId();
-	const { status, expiresOn } = publication;
+	const { status, expiresOn, connectionId, connectorStatus } = publication;
+	const managed = mode === "named" && (connectionId != null || connectorStatus != null);
 	const expired = useHasExpired(mode === "quick" && status === "active" ? expiresOn : null);
 	const active = status === "active" && !expired;
 	const hostname = publication.hostname && normalizeCloudflareDomain(publication.hostname);
 	const statusLabel = {
-		active: "cloudflare.status-active",
+		active: managed ? "cloudflare.status-configured" : "cloudflare.status-active",
 		pending: "cloudflare.status-pending",
 		cleanup_required: "cloudflare.status-cleanup",
 	}[status];
@@ -129,13 +131,26 @@ function PublicationDetails({
 
 	return (
 		<>
-			<Alert variant={active ? "success" : status === "cleanup_required" ? "danger" : "warning"} role="status">
+			<Alert
+				variant={active ? (managed ? "info" : "success") : status === "cleanup_required" ? "danger" : "warning"}
+				role="status"
+			>
 				<T id={expired ? "cloudflare.expired" : statusLabel} />
 			</Alert>
+			{managed && connectorStatus && (
+				<div className="mb-3">
+					<p className="mb-1" role="status">
+						<T id={`cloudflare.connector-${connectorStatus}`} />
+					</p>
+					<p className="text-secondary mb-0">
+						<T id="cloudflare.connector-status-help" />
+					</p>
+				</div>
+			)}
 			{active && hostname && (
 				<Form.Group className="mb-3" controlId={`${id}-url`}>
 					<Form.Label>
-						<T id="cloudflare.public-url" />
+						<T id={managed ? "cloudflare.configured-url" : "cloudflare.public-url"} />
 					</Form.Label>
 					<Form.Control readOnly value={`https://${hostname}`} />
 				</Form.Group>
@@ -174,22 +189,47 @@ interface ModeProps {
 function NamedTunnel({
 	hostId,
 	publication,
-	available,
+	available: externalAvailable,
 	canCreate,
 	canDelete,
 	hostnames,
-	accounts,
+	accounts: externalAccounts,
 	onOpenSettings,
 }: ModeProps & { hostnames: string[]; accounts: CloudflareAccount[]; onOpenSettings: () => void }) {
 	const id = useId();
-	const [accountId, setAccountId] = useState("");
+	const [accountKey, setAccountKey] = useState("");
 	const [hostname, setHostname] = useState("");
 	const change = useSetCloudflarePublication(hostId, "named");
+	const connections = useCloudflareConnections();
+	const managedAvailable =
+		connections.isSuccess && !connections.isFetching ? connections.data.managedAvailable : undefined;
+	const groups = [
+		{
+			source: "managed",
+			label: "cloudflare.connections",
+			accounts: connections.data?.connections ?? [],
+			available: managedAvailable,
+		},
+		{
+			source: "external",
+			label: "cloudflare.external-profiles",
+			accounts: externalAccounts,
+			available: externalAvailable,
+		},
+	] as const;
+	const accounts = groups.flatMap(({ source, available, accounts }) =>
+		accounts.map((account) => ({ ...account, source, available, key: `${source}:${account.id}` })),
+	);
 	const account =
-		accounts.find(({ id }) => String(id) === accountId) ?? (accounts.length === 1 ? accounts[0] : undefined);
+		accounts.find(({ key }) => key === accountKey) ??
+		(!accountKey && accounts.length === 1 ? accounts[0] : undefined);
 	const options = account ? cloudflareHostnames(hostnames, account.domains) : [];
 	const selected = options.find((option) => option.hostname === hostname) ?? options[0];
-	const canPublish = !!(canCreate && available && account?.tokenConfigured && selected);
+	const canPublish = Boolean(canCreate && account?.available && account.tokenConfigured && selected);
+	const publicationKey =
+		publication?.connectionId != null
+			? `managed:${publication.connectionId}`
+			: `external:${publication?.accountId}`;
 	const settingsButton = (
 		<Button onClick={onOpenSettings}>
 			<T id="cloudflare.open-settings" />
@@ -206,11 +246,21 @@ function NamedTunnel({
 					{cloudflareErrorMessage(change.error)}
 				</Alert>
 			)}
+			{connections.error && (
+				<Alert variant="danger" className="text-break">
+					<p className="mb-2">
+						<T id="cloudflare.connections-load-failed" /> {cloudflareErrorMessage(connections.error)}
+					</p>
+					<Button size="sm" disabled={connections.isFetching} onClick={() => void connections.refetch()}>
+						<T id="cloudflare.retry" />
+					</Button>
+				</Alert>
+			)}
 			{publication ? (
 				<PublicationDetails
 					mode="named"
 					publication={publication}
-					accountName={accounts.find(({ id }) => id === publication.accountId)?.name}
+					accountName={accounts.find(({ key }) => key === publicationKey)?.name}
 					canDelete={canDelete}
 					busy={change.isPending}
 					onDelete={() => change.mutate(null)}
@@ -219,9 +269,17 @@ function NamedTunnel({
 				</PublicationDetails>
 			) : (
 				<>
-					{available === false && (
+					{(account
+						? account.available === false
+						: managedAvailable === false && externalAvailable === false) && (
 						<Alert variant="warning">
-							<T id="cloudflare.named-unavailable" />
+							<T
+								id={
+									account?.source === "managed"
+										? "cloudflare.managed-unavailable"
+										: "cloudflare.named-unavailable"
+								}
+							/>
 						</Alert>
 					)}
 					{accounts.length ? (
@@ -230,31 +288,44 @@ function NamedTunnel({
 								<T id="cloudflare.account" />
 							</Form.Label>
 							<Form.Select
-								value={account?.id ?? ""}
+								value={account?.key ?? ""}
 								disabled={change.isPending}
 								onChange={(event) => {
-									setAccountId(event.target.value);
+									setAccountKey(event.target.value);
 									setHostname("");
 								}}
 							>
 								<option value="" disabled>
 									{message("cloudflare.choose-account")}
 								</option>
-								{accounts.map(({ id, name }) => (
-									<option key={id} value={id}>
-										{name}
-									</option>
-								))}
+								{groups.map(({ source, label, accounts }) =>
+									accounts.length ? (
+										<optgroup key={source} label={message(label)}>
+											{accounts.map(({ id, name }) => (
+												<option key={id} value={`${source}:${id}`}>
+													{name}
+												</option>
+											))}
+										</optgroup>
+									) : null,
+								)}
 							</Form.Select>
 						</Form.Group>
-					) : available !== undefined ? (
+					) : !connections.isPending &&
+						(managedAvailable !== undefined || externalAvailable !== undefined) ? (
 						<p className="text-secondary">
 							<T id="cloudflare.no-accounts" />
 						</p>
 					) : null}
 					{account && !account.tokenConfigured && (
 						<Alert variant="warning">
-							<T id="cloudflare.account-token-missing" />
+							<T
+								id={
+									account.source === "managed"
+										? "cloudflare.connection-credentials-unavailable"
+										: "cloudflare.account-token-missing"
+								}
+							/>
 						</Alert>
 					)}
 					{account &&
@@ -285,14 +356,18 @@ function NamedTunnel({
 							</Alert>
 						))}
 					<PublishAction
-						key={`${account?.id}:${selected?.hostname}`}
+						key={`${account?.key}:${selected?.hostname}:${selected?.zone}`}
 						mode="named"
 						hostname={selected?.hostname}
 						disabled={!canPublish}
 						busy={change.isPending}
 						onConfirm={() => {
-							if (account && selected)
-								change.mutate({ accountId: account.id, hostname: selected.hostname });
+							if (!account || !selected) return;
+							change.mutate(
+								account.source === "managed"
+									? { connectionId: account.id, hostname: selected.hostname }
+									: { accountId: account.id, hostname: selected.hostname },
+							);
 						}}
 					>
 						{settingsButton}
@@ -374,7 +449,8 @@ function CloudflareTunnel({ host, onOpenSettings }: TunnelProps) {
 	const settings = useCloudflareAccounts();
 	const publications = useCloudflarePublications(host.id);
 	const canDelete = publications.isSuccess && !publications.isFetching;
-	const canCreate = canDelete && host.enabled && settings.isSuccess && !settings.isFetching;
+	const canCreate = canDelete && host.enabled;
+	const settingsReady = settings.isSuccess && !settings.isFetching;
 
 	return (
 		<>
@@ -433,7 +509,7 @@ function CloudflareTunnel({ host, onOpenSettings }: TunnelProps) {
 						hostId={host.id}
 						publication={publications.data?.quick ?? null}
 						available={settings.isSuccess ? settings.data.quickAvailable : undefined}
-						canCreate={canCreate}
+						canCreate={canCreate && settingsReady}
 						canDelete={canDelete}
 					/>
 				</Tab>
@@ -441,7 +517,7 @@ function CloudflareTunnel({ host, onOpenSettings }: TunnelProps) {
 					<NamedTunnel
 						hostId={host.id}
 						publication={publications.data?.named ?? null}
-						available={settings.isSuccess ? settings.data.namedAvailable : undefined}
+						available={settingsReady ? settings.data.namedAvailable : undefined}
 						canCreate={canCreate}
 						canDelete={canDelete}
 						accounts={settings.data?.accounts ?? []}

@@ -284,8 +284,20 @@
 	"cloudflare.add-domain": {
 		"defaultMessage": "Add domain"
 	},
+	"cloudflare.add-external-profile": {
+		"defaultMessage": "Add external profile"
+	},
+	"cloudflare.api-token": {
+		"defaultMessage": "Cloudflare API token"
+	},
+	"cloudflare.api-token-help": {
+		"defaultMessage": "Use a scoped API token, not a tunnel token. NPM stores it encrypted and does not show it again."
+	},
 	"cloudflare.choose-account": {
 		"defaultMessage": "Choose an account"
+	},
+	"cloudflare.configured-url": {
+		"defaultMessage": "Configured URL"
 	},
 	"cloudflare.confirm-exposure": {
 		"defaultMessage": "I understand this will expose the service to the internet."
@@ -296,11 +308,47 @@
 	"cloudflare.confirm-quick": {
 		"defaultMessage": "Starting sharing creates a public URL. Anyone with the URL can reach this service. Only continue if the service is safe to expose."
 	},
+	"cloudflare.connect-account": {
+		"defaultMessage": "Connect account"
+	},
+	"cloudflare.connect-to-cloudflare": {
+		"defaultMessage": "Connect to Cloudflare"
+	},
+	"cloudflare.connection-credentials-unavailable": {
+		"defaultMessage": "Cloudflare credentials are not configured for this connection."
+	},
+	"cloudflare.connections": {
+		"defaultMessage": "Managed connections"
+	},
+	"cloudflare.connections-description": {
+		"defaultMessage": "Connect a Cloudflare account to discover its DNS zones. Nginx Proxy Manager creates the tunnel and starts the connector when you first publish a domain."
+	},
+	"cloudflare.connections-load-failed": {
+		"defaultMessage": "Could not load managed Cloudflare connections."
+	},
+	"cloudflare.connector-connected": {
+		"defaultMessage": "Connector connected."
+	},
+	"cloudflare.connector-connecting": {
+		"defaultMessage": "Connector is connecting."
+	},
+	"cloudflare.connector-offline": {
+		"defaultMessage": "Connector is offline."
+	},
+	"cloudflare.connector-status-help": {
+		"defaultMessage": "Connector status does not confirm that the hostname resolves or that the service is reachable."
+	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Remove Cloudflare account"
 	},
 	"cloudflare.delete-account-description": {
 		"defaultMessage": "Remove {name} from Nginx Proxy Manager? Unpublish any domains or finish cleanup for this account first."
+	},
+	"cloudflare.delete-connection": {
+		"defaultMessage": "Delete managed connection"
+	},
+	"cloudflare.delete-connection-description": {
+		"defaultMessage": "Delete {name} and its Nginx Proxy Manager-managed Cloudflare tunnel, if one was created? Unpublish its domains before deleting."
 	},
 	"cloudflare.domain-name": {
 		"defaultMessage": "Domain name"
@@ -323,11 +371,17 @@
 	"cloudflare.edit-account": {
 		"defaultMessage": "Edit Cloudflare account"
 	},
+	"cloudflare.edit-external-profile": {
+		"defaultMessage": "Edit external profile"
+	},
 	"cloudflare.expired": {
 		"defaultMessage": "The link has expired. Wait for the server to finish cleanup or stop sharing now."
 	},
 	"cloudflare.expires": {
 		"defaultMessage": "Scheduled to stop at {time}."
+	},
+	"cloudflare.external-profiles": {
+		"defaultMessage": "External tunnel profiles"
 	},
 	"cloudflare.host-disabled": {
 		"defaultMessage": "Enable this proxy host before starting a new tunnel publication. You can still remove an existing one."
@@ -337,6 +391,9 @@
 	},
 	"cloudflare.invalid-account-id": {
 		"defaultMessage": "Enter a Cloudflare account ID with 32 hexadecimal characters."
+	},
+	"cloudflare.invalid-api-token": {
+		"defaultMessage": "Enter a valid Cloudflare API token without spaces."
 	},
 	"cloudflare.invalid-domain": {
 		"defaultMessage": "Enter a valid domain name instead of {domain}."
@@ -350,6 +407,15 @@
 	"cloudflare.invalid-zone-id": {
 		"defaultMessage": "Enter a zone ID with 32 hexadecimal characters for {domain}."
 	},
+	"cloudflare.managed-unavailable": {
+		"defaultMessage": "Publishing through managed tunnels is unavailable on this server. Check that named tunnels are enabled and cloudflared is installed."
+	},
+	"cloudflare.manual-connection": {
+		"defaultMessage": "Manual connection"
+	},
+	"cloudflare.manual-connection-help": {
+		"defaultMessage": "NPM discovers the domains this token can access. Connecting an account does not publish a hostname."
+	},
 	"cloudflare.matching-domain": {
 		"defaultMessage": "Matching domain: {domain}"
 	},
@@ -360,16 +426,52 @@
 		"defaultMessage": "Custom domain"
 	},
 	"cloudflare.named-description": {
-		"defaultMessage": "Publish a hostname from this proxy host through a configured Cloudflare tunnel."
+		"defaultMessage": "Publish one of this proxy host’s hostnames through a managed Cloudflare connection or an existing tunnel."
 	},
 	"cloudflare.named-unavailable": {
 		"defaultMessage": "Named tunnels are not available on this server. Check the server configuration."
 	},
 	"cloudflare.no-accounts": {
-		"defaultMessage": "No accounts yet. Add an account with the domains you want to publish."
+		"defaultMessage": "No accounts yet. Connect a Cloudflare account or add an external profile in Settings."
+	},
+	"cloudflare.no-connections": {
+		"defaultMessage": "No managed connections yet. Connect a Cloudflare account to get started."
+	},
+	"cloudflare.no-discovered-domains": {
+		"defaultMessage": "No DNS zones found."
+	},
+	"cloudflare.no-external-profiles": {
+		"defaultMessage": "No external tunnel profiles yet."
 	},
 	"cloudflare.no-matching-domain": {
 		"defaultMessage": "No hostname on this proxy host matches this account’s domains. Choose another account or update its domains in Settings."
+	},
+	"cloudflare.oauth": {
+		"defaultMessage": "OAuth connection"
+	},
+	"cloudflare.oauth-account-option": {
+		"defaultMessage": "{name} (account ID: {accountId})"
+	},
+	"cloudflare.oauth-complete-failed": {
+		"defaultMessage": "Could not complete Cloudflare authorization. Start again and check the account and OAuth scopes."
+	},
+	"cloudflare.oauth-no-accounts": {
+		"defaultMessage": "No eligible Cloudflare accounts were found. Check the account and OAuth scopes."
+	},
+	"cloudflare.oauth-origin": {
+		"defaultMessage": "Open Nginx Proxy Manager using the same HTTPS address as the configured Cloudflare OAuth callback, then try again."
+	},
+	"cloudflare.oauth-restart": {
+		"defaultMessage": "Close this dialog and connect to Cloudflare again to retry."
+	},
+	"cloudflare.oauth-selection-help": {
+		"defaultMessage": "Choose the Cloudflare account and review its available DNS zones. Connecting does not publish a domain."
+	},
+	"cloudflare.oauth-start-failed": {
+		"defaultMessage": "Could not start Cloudflare authorization. Check the server’s OAuth configuration and try again."
+	},
+	"cloudflare.oauth-unavailable": {
+		"defaultMessage": "OAuth is not configured on this server. You can still connect manually by entering a Cloudflare API token."
 	},
 	"cloudflare.open-settings": {
 		"defaultMessage": "Open Cloudflare settings"
@@ -395,8 +497,17 @@
 	"cloudflare.quick-unavailable": {
 		"defaultMessage": "Quick Tunnels are not available on this server. Check the server configuration."
 	},
+	"cloudflare.refresh-domains": {
+		"defaultMessage": "Refresh domains"
+	},
 	"cloudflare.remove-domain": {
 		"defaultMessage": "Remove domain {count}"
+	},
+	"cloudflare.replace-api-token": {
+		"defaultMessage": "Replace API token"
+	},
+	"cloudflare.replace-api-token-help": {
+		"defaultMessage": "Enter a new token for {name}. This does not recreate the tunnel or stop existing publications."
 	},
 	"cloudflare.request-failed": {
 		"defaultMessage": "The Cloudflare request failed. Try again."
@@ -411,7 +522,7 @@
 		"defaultMessage": "Cloudflare"
 	},
 	"cloudflare.settings-description": {
-		"defaultMessage": "Add an account with an existing Cloudflare tunnel and the DNS zones you want to publish to."
+		"defaultMessage": "Use an existing Cloudflare tunnel and run its connector outside Nginx Proxy Manager."
 	},
 	"cloudflare.start": {
 		"defaultMessage": "Start sharing"
@@ -421,6 +532,9 @@
 	},
 	"cloudflare.status-cleanup": {
 		"defaultMessage": "Cleanup required. Traffic may still be reaching this service."
+	},
+	"cloudflare.status-configured": {
+		"defaultMessage": "Publication configured."
 	},
 	"cloudflare.status-pending": {
 		"defaultMessage": "Tunnel operation pending. Waiting for the server to finish."

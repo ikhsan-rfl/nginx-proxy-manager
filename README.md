@@ -87,7 +87,7 @@ Sometimes this can take a little bit because of the entropy of keys.
 
 [http://127.0.0.1:81](http://127.0.0.1:81)
 
-For Cloudflare Quick Tunnels on this fork, use the root [docker-compose.yml](docker-compose.yml) instead. It builds the checkout and lets NPM manage `cloudflared` for you. See the [Quick Tunnel setup](docs/src/advanced-config/cloudflare-tunnels.md#quick-tunnels) for the start command.
+For Cloudflare Tunnels on this fork, use the root [docker-compose.yml](docker-compose.yml) instead. It builds the checkout and lets NPM manage `cloudflared` for you. See the [Quick Tunnel setup](docs/src/advanced-config/cloudflare-tunnels.md#quick-tunnels) or opt in to [managed named tunnels](docs/src/advanced-config/cloudflare-tunnels.md#managed-named-tunnels) for your own domain.
 
 
 ## Contributing

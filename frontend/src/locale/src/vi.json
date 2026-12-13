@@ -284,8 +284,20 @@
 	"cloudflare.add-domain": {
 		"defaultMessage": "Thêm tên miền"
 	},
+	"cloudflare.add-external-profile": {
+		"defaultMessage": "Thêm hồ sơ đường hầm bên ngoài"
+	},
+	"cloudflare.api-token": {
+		"defaultMessage": "Mã thông báo API Cloudflare"
+	},
+	"cloudflare.api-token-help": {
+		"defaultMessage": "Dùng mã thông báo API có phạm vi quyền giới hạn, không dùng mã thông báo đường hầm. NPM mã hóa mã thông báo khi lưu và không hiển thị lại."
+	},
 	"cloudflare.choose-account": {
 		"defaultMessage": "Chọn một tài khoản"
+	},
+	"cloudflare.configured-url": {
+		"defaultMessage": "URL đã cấu hình"
 	},
 	"cloudflare.confirm-exposure": {
 		"defaultMessage": "Tôi hiểu rằng dịch vụ sẽ có thể truy cập từ Internet."
@@ -296,11 +308,47 @@
 	"cloudflare.confirm-quick": {
 		"defaultMessage": "Bắt đầu chia sẻ sẽ tạo một URL công khai. Bất kỳ ai có URL đều có thể truy cập dịch vụ. Chỉ tiếp tục nếu có thể công khai dịch vụ một cách an toàn."
 	},
+	"cloudflare.connect-account": {
+		"defaultMessage": "Kết nối tài khoản"
+	},
+	"cloudflare.connect-to-cloudflare": {
+		"defaultMessage": "Kết nối với Cloudflare"
+	},
+	"cloudflare.connection-credentials-unavailable": {
+		"defaultMessage": "Thông tin xác thực Cloudflare cho kết nối này chưa được cấu hình."
+	},
+	"cloudflare.connections": {
+		"defaultMessage": "Kết nối được quản lý"
+	},
+	"cloudflare.connections-description": {
+		"defaultMessage": "Kết nối tài khoản Cloudflare để tìm các vùng DNS của tài khoản đó. Nginx Proxy Manager tạo đường hầm và khởi động trình kết nối khi bạn công bố tên miền đầu tiên."
+	},
+	"cloudflare.connections-load-failed": {
+		"defaultMessage": "Không thể tải các kết nối Cloudflare được quản lý."
+	},
+	"cloudflare.connector-connected": {
+		"defaultMessage": "Trình kết nối đã kết nối."
+	},
+	"cloudflare.connector-connecting": {
+		"defaultMessage": "Trình kết nối đang kết nối."
+	},
+	"cloudflare.connector-offline": {
+		"defaultMessage": "Trình kết nối đang ngoại tuyến."
+	},
+	"cloudflare.connector-status-help": {
+		"defaultMessage": "Trạng thái trình kết nối không xác nhận rằng tên máy chủ phân giải được hoặc dịch vụ có thể truy cập được."
+	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Xóa tài khoản Cloudflare"
 	},
 	"cloudflare.delete-account-description": {
 		"defaultMessage": "Xóa {name} khỏi Nginx Proxy Manager? Trước tiên hãy hủy công bố các tên miền hoặc hoàn tất việc dọn dẹp của tài khoản này."
+	},
+	"cloudflare.delete-connection": {
+		"defaultMessage": "Xóa kết nối được quản lý"
+	},
+	"cloudflare.delete-connection-description": {
+		"defaultMessage": "Xóa {name} và đường hầm Cloudflare do Nginx Proxy Manager quản lý, nếu đã tạo? Hủy công bố các tên miền của kết nối này trước khi xóa."
 	},
 	"cloudflare.domain-name": {
 		"defaultMessage": "Tên miền"
@@ -323,11 +371,17 @@
 	"cloudflare.edit-account": {
 		"defaultMessage": "Chỉnh sửa tài khoản Cloudflare"
 	},
+	"cloudflare.edit-external-profile": {
+		"defaultMessage": "Sửa hồ sơ đường hầm bên ngoài"
+	},
 	"cloudflare.expired": {
 		"defaultMessage": "Liên kết đã hết hạn. Hãy chờ máy chủ dọn dẹp xong hoặc dừng chia sẻ ngay."
 	},
 	"cloudflare.expires": {
 		"defaultMessage": "Dự kiến dừng chia sẻ lúc {time}."
+	},
+	"cloudflare.external-profiles": {
+		"defaultMessage": "Hồ sơ đường hầm bên ngoài"
 	},
 	"cloudflare.host-disabled": {
 		"defaultMessage": "Bật máy chủ proxy này trước khi chia sẻ qua đường hầm. Bạn vẫn có thể hủy chia sẻ hiện tại."
@@ -337,6 +391,9 @@
 	},
 	"cloudflare.invalid-account-id": {
 		"defaultMessage": "Nhập ID tài khoản Cloudflare gồm 32 ký tự thập lục phân."
+	},
+	"cloudflare.invalid-api-token": {
+		"defaultMessage": "Nhập mã thông báo API Cloudflare hợp lệ, không có khoảng trắng."
 	},
 	"cloudflare.invalid-domain": {
 		"defaultMessage": "Nhập tên miền hợp lệ thay cho {domain}."
@@ -350,6 +407,15 @@
 	"cloudflare.invalid-zone-id": {
 		"defaultMessage": "Nhập ID vùng gồm 32 ký tự thập lục phân cho {domain}."
 	},
+	"cloudflare.managed-unavailable": {
+		"defaultMessage": "Máy chủ này chưa thể công bố qua đường hầm được quản lý. Hãy kiểm tra xem đường hầm có tên đã được bật và cloudflared đã được cài đặt chưa."
+	},
+	"cloudflare.manual-connection": {
+		"defaultMessage": "Kết nối thủ công"
+	},
+	"cloudflare.manual-connection-help": {
+		"defaultMessage": "NPM tìm các miền mà mã thông báo này có thể truy cập. Việc kết nối tài khoản không công khai tên máy chủ."
+	},
 	"cloudflare.matching-domain": {
 		"defaultMessage": "Tên miền khớp: {domain}"
 	},
@@ -360,16 +426,52 @@
 		"defaultMessage": "Tên miền tùy chỉnh"
 	},
 	"cloudflare.named-description": {
-		"defaultMessage": "Công bố tên máy chủ của máy chủ proxy này qua một đường hầm Cloudflare đã được cấu hình."
+		"defaultMessage": "Công bố một tên máy chủ của máy chủ proxy này qua kết nối Cloudflare được quản lý hoặc đường hầm có sẵn."
 	},
 	"cloudflare.named-unavailable": {
 		"defaultMessage": "Máy chủ này không hỗ trợ đường hầm có tên. Hãy kiểm tra cấu hình máy chủ."
 	},
 	"cloudflare.no-accounts": {
-		"defaultMessage": "Chưa có tài khoản. Thêm tài khoản cùng các tên miền bạn muốn công bố."
+		"defaultMessage": "Chưa có tài khoản. Hãy kết nối tài khoản Cloudflare hoặc thêm hồ sơ bên ngoài trong phần Cài đặt."
+	},
+	"cloudflare.no-connections": {
+		"defaultMessage": "Chưa có kết nối được quản lý. Hãy kết nối một tài khoản Cloudflare để bắt đầu."
+	},
+	"cloudflare.no-discovered-domains": {
+		"defaultMessage": "Không tìm thấy vùng DNS nào."
+	},
+	"cloudflare.no-external-profiles": {
+		"defaultMessage": "Chưa có hồ sơ đường hầm bên ngoài."
 	},
 	"cloudflare.no-matching-domain": {
 		"defaultMessage": "Không có tên máy chủ nào của máy chủ proxy này khớp với tên miền của tài khoản. Chọn tài khoản khác hoặc cập nhật tên miền trong phần Cài đặt."
+	},
+	"cloudflare.oauth": {
+		"defaultMessage": "Kết nối OAuth"
+	},
+	"cloudflare.oauth-account-option": {
+		"defaultMessage": "{name} (ID tài khoản: {accountId})"
+	},
+	"cloudflare.oauth-complete-failed": {
+		"defaultMessage": "Không thể hoàn tất ủy quyền Cloudflare. Hãy bắt đầu lại và kiểm tra tài khoản cùng các phạm vi OAuth."
+	},
+	"cloudflare.oauth-no-accounts": {
+		"defaultMessage": "Không tìm thấy tài khoản Cloudflare phù hợp. Hãy kiểm tra tài khoản và các phạm vi OAuth."
+	},
+	"cloudflare.oauth-origin": {
+		"defaultMessage": "Mở Nginx Proxy Manager bằng cùng địa chỉ HTTPS đã cấu hình cho URI gọi lại OAuth của Cloudflare, rồi thử lại."
+	},
+	"cloudflare.oauth-restart": {
+		"defaultMessage": "Đóng hộp thoại này rồi kết nối lại với Cloudflare để thử lại."
+	},
+	"cloudflare.oauth-selection-help": {
+		"defaultMessage": "Chọn tài khoản Cloudflare và xem các vùng DNS hiện có. Việc kết nối không công bố tên miền."
+	},
+	"cloudflare.oauth-start-failed": {
+		"defaultMessage": "Không thể bắt đầu ủy quyền Cloudflare. Hãy kiểm tra cấu hình OAuth trên máy chủ rồi thử lại."
+	},
+	"cloudflare.oauth-unavailable": {
+		"defaultMessage": "OAuth chưa được cấu hình trên máy chủ này. Bạn vẫn có thể kết nối thủ công bằng cách nhập mã thông báo API Cloudflare."
 	},
 	"cloudflare.open-settings": {
 		"defaultMessage": "Mở cài đặt Cloudflare"
@@ -395,8 +497,17 @@
 	"cloudflare.quick-unavailable": {
 		"defaultMessage": "Máy chủ này không hỗ trợ đường hầm nhanh. Hãy kiểm tra cấu hình máy chủ."
 	},
+	"cloudflare.refresh-domains": {
+		"defaultMessage": "Làm mới tên miền"
+	},
 	"cloudflare.remove-domain": {
 		"defaultMessage": "Xóa tên miền {count}"
+	},
+	"cloudflare.replace-api-token": {
+		"defaultMessage": "Thay mã thông báo API"
+	},
+	"cloudflare.replace-api-token-help": {
+		"defaultMessage": "Nhập mã thông báo mới cho {name}. Việc này không tạo lại đường hầm hay làm gián đoạn các tên máy chủ đã công khai."
 	},
 	"cloudflare.request-failed": {
 		"defaultMessage": "Yêu cầu Cloudflare thất bại. Hãy thử lại."
@@ -411,7 +522,7 @@
 		"defaultMessage": "Cài đặt Cloudflare"
 	},
 	"cloudflare.settings-description": {
-		"defaultMessage": "Thêm tài khoản có đường hầm Cloudflare sẵn có và các vùng DNS bạn muốn dùng để công bố."
+		"defaultMessage": "Dùng một đường hầm Cloudflare có sẵn và chạy trình kết nối bên ngoài Nginx Proxy Manager."
 	},
 	"cloudflare.start": {
 		"defaultMessage": "Bắt đầu chia sẻ"
@@ -421,6 +532,9 @@
 	},
 	"cloudflare.status-cleanup": {
 		"defaultMessage": "Cần dọn dẹp. Lưu lượng truy cập có thể vẫn đến dịch vụ này."
+	},
+	"cloudflare.status-configured": {
+		"defaultMessage": "Đã cấu hình công bố tên miền."
 	},
 	"cloudflare.status-pending": {
 		"defaultMessage": "Thao tác đường hầm đang chờ xử lý. Đang chờ máy chủ hoàn tất."

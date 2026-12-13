@@ -1,0 +1,53 @@
+{
+	"get": {
+		"operationId": "cloudflareOAuthCallback",
+		"summary": "Redirect the OAuth callback to Cloudflare settings",
+		"description": "For a successful callback, only the authorization code and state are forwarded in the settings URL fragment. The callback does not exchange the code; an authenticated NPM administrator must complete authorization.",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [],
+		"parameters": [
+			{
+				"name": "state",
+				"in": "query",
+				"schema": {
+					"$ref": "../../components/cloudflare.json#/$defs/oauth_flow_id"
+				}
+			},
+			{
+				"name": "code",
+				"in": "query",
+				"schema": {
+					"$ref": "../../components/cloudflare.json#/$defs/oauth_code"
+				}
+			},
+			{
+				"name": "error",
+				"in": "query",
+				"description": "Cloudflare error indicating that authorization was denied",
+				"schema": {
+					"type": "string"
+				}
+			}
+		],
+		"responses": {
+			"303": {
+				"description": "Redirect to Cloudflare settings",
+				"headers": {
+					"Location": {
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uri-reference",
+							"pattern": "^/settings\\?tab=cloudflare#"
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Cloudflare OAuth is not configured"
+			}
+		}
+	}
+}

@@ -1,0 +1,94 @@
+{
+	"post": {
+		"operationId": "completeCloudflareOAuth",
+		"summary": "Exchange the authorization code and discover Cloudflare accounts",
+		"description": "Cloudflare grants are retained by NPM and are never returned to the browser.",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"properties": {
+								"selection_id": {
+									"$ref": "../../components/cloudflare.json#/$defs/oauth_flow_id"
+								},
+								"accounts": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"account_id": {
+												"$ref": "../../components/cloudflare.json#/$defs/managed_account_id"
+											},
+											"name": {
+												"type": "string"
+											},
+											"domains": {
+												"type": "array",
+												"items": {
+													"$ref": "../../components/cloudflare.json#/$defs/managed_domain"
+												}
+											}
+										},
+										"required": [
+											"account_id",
+											"name",
+											"domains"
+										],
+										"additionalProperties": false
+									}
+								}
+							},
+							"required": [
+								"selection_id",
+								"accounts"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid or expired authorization, or Cloudflare OAuth error"
+			},
+			"403": {
+				"description": "Administrator required"
+			}
+		},
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"properties": {
+							"state": {
+								"$ref": "../../components/cloudflare.json#/$defs/oauth_flow_id"
+							},
+							"code": {
+								"$ref": "../../components/cloudflare.json#/$defs/oauth_code"
+							}
+						},
+						"required": [
+							"state",
+							"code"
+						],
+						"additionalProperties": false
+					}
+				}
+			}
+		}
+	}
+}

@@ -41,7 +41,10 @@ async function appStart() {
 
 				process.on("SIGTERM", () => {
 					logger.info(`PID ${process.pid} received SIGTERM`);
-					server.close(() => {
+					server.close(async () => {
+						await cloudflare
+							.shutdown()
+							.catch(() => logger.warn("Could not stop all managed Cloudflare connectors."));
 						logger.info("Stopping.");
 						process.exit(0);
 					});

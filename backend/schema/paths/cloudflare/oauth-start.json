@@ -1,0 +1,56 @@
+{
+	"post": {
+		"operationId": "startCloudflareOAuth",
+		"summary": "Start Cloudflare OAuth authorization",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"properties": {
+								"authorization_url": {
+									"type": "string",
+									"format": "uri",
+									"pattern": "^https://dash\\.cloudflare\\.com/"
+								}
+							},
+							"required": [
+								"authorization_url"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input or Cloudflare OAuth unavailable"
+			},
+			"403": {
+				"description": "Administrator required"
+			}
+		},
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"additionalProperties": false
+					}
+				}
+			}
+		}
+	}
+}
