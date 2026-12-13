@@ -1,12 +1,33 @@
 import { randomUUID } from "node:crypto";
 import db from "../db.js";
+import { cloudflareClient, findZone, normalizeHostname, tokenFor } from "../lib/cloudflare.js";
+import {
+	managedConnectorStatus,
+	restoreManagedConnector,
+	startManagedConnector,
+	stopManagedConnector,
+	stopManagedConnectors,
+} from "../lib/cloudflare-connector.js";
 import { applyTunnelIngress, assertTunnelHost, closeTunnelIngress, tunnelOrigin } from "../lib/cloudflare-ingress.js";
 import { withCloudflareLock, withProxyHostLock } from "../lib/cloudflare-lock.js";
+import { oauthConfigured, takeOAuthSelection } from "../lib/cloudflare-oauth.js";
 import { quickExecutable, quickRunning, startQuickWorker, stopQuickWorker } from "../lib/cloudflare-quick.js";
-import { cloudflareClient, findZone, normalizeHostname, tokenFor } from "../lib/cloudflare.js";
 import errs from "../lib/error.js";
 import { global as logger } from "../logger.js";
 import proxyHostModel from "../models/proxy_host.js";
+import {
+	addManualConnection,
+	connectionProfile,
+	connectorToken,
+	deleteConnection,
+	ensureTunnel,
+	listConnections,
+	loadConnection,
+	refreshConnection,
+	replaceManualToken,
+	saveOAuthConnection,
+	verifyConnectionZone,
+} from "./cloudflare-connections.js";
 
 const accounts = () => db()("cloudflare_account");
 const publications = () => db()("cloudflare_publication");
@@ -21,6 +42,9 @@ const view = (row) =>
 				account_id: row.account_id,
 				status: row.status,
 				expires_on: row.expires_on,
+				...(row.connection_id
+					? { connection_id: row.connection_id, connector_status: managedConnectorStatus(row.connection_id) }
+					: {}),
 			}
 		: null;
 
@@ -72,6 +96,16 @@ async function requirePublishableHost(id, mode) {
 	return host;
 }
 
+async function stopIdleConnector(id) {
+	try {
+		if (!(await publications().where({ connection_id: id, status: "active" }).first("id"))) {
+			await stopManagedConnector(id);
+		}
+	} catch {
+		logger.warn("Could not stop the idle managed Cloudflare connector.");
+	}
+}
+
 async function stop(row) {
 	await publications().where({ id: row.id }).update({ status: "cleanup_required" });
 	let error;
@@ -83,7 +117,11 @@ async function stop(row) {
 	// Close the public side even if Nginx could not be reloaded. Keep a retryable
 	// row until both sides have been revoked; never silently orphan routes or DNS.
 	if (row.mode === "quick") await stopQuickWorker(row.id);
-	else await cloudflareClient(await loadAccount(row.account_id)).unpublish(row);
+	else if (row.connection_id) {
+		await stopIdleConnector(row.connection_id);
+		const profile = await connectionProfile(await loadConnection(row.connection_id));
+		await cloudflareClient(profile).unpublish(row);
+	} else await cloudflareClient(await loadAccount(row.account_id)).unpublish(row);
 	if (error) throw error;
 	await publications().where({ id: row.id }).del();
 }
@@ -147,6 +185,29 @@ const cloudflare = {
 			await accounts().where({ id }).del();
 		});
 	},
+	async connections() {
+		return {
+			connections: await listConnections(),
+			managed_available: Boolean(tunnelOrigin() && (await quickExecutable())),
+			oauth_available: oauthConfigured(),
+		};
+	},
+	addConnection(input) {
+		return exclusive(() => addManualConnection(input));
+	},
+	connectOAuth(sessionToken, input) {
+		const { grant, name, account_id } = takeOAuthSelection(sessionToken, input);
+		return exclusive(() => saveOAuthConnection({ name, account_id }, grant));
+	},
+	refreshConnection(id) {
+		return exclusive(() => refreshConnection(id));
+	},
+	replaceConnectionToken(id, input) {
+		return exclusive(() => replaceManualToken(id, input));
+	},
+	deleteConnection(id) {
+		return exclusive(() => deleteConnection(id, () => stopManagedConnector(id)));
+	},
 	async publications(id) {
 		await loadHost(id);
 		let rows = await publications().where({ host_id: id });
@@ -167,13 +228,18 @@ const cloudflare = {
 	},
 	publishNamed(hostId, input) {
 		return forHost(hostId, async () => {
+			const managed = input.connection_id !== undefined;
 			const service = tunnelOrigin();
 			if (!service)
+				throw new errs.ConfigurationError("Set CLOUDFLARE_NAMED_TUNNELS=true to publish a named tunnel.");
+			const executable = managed ? await quickExecutable() : null;
+			if (managed && !executable) {
 				throw new errs.ConfigurationError(
-					"Set CLOUDFLARE_NAMED_TUNNELS=true and run the named connector in NPM’s network namespace.",
+					"Set CLOUDFLARED_PATH to an executable cloudflared binary inside NPM.",
 				);
+			}
 			const host = await requirePublishableHost(hostId, "named");
-			const profile = await loadAccount(input.account_id);
+			const profile = managed ? await loadConnection(input.connection_id) : await loadAccount(input.account_id);
 			const hostname = normalizeHostname(input.hostname);
 			const zone = hostname && findZone(hostname, profile.domains);
 			if (!zone || !host.domain_names.some((name) => normalizeHostname(name) === hostname)) {
@@ -183,19 +249,31 @@ const cloudflare = {
 			}
 			if (await publications().where({ hostname }).first("id"))
 				throw new errs.ValidationError("This hostname is already published.");
-			const client = cloudflareClient(profile);
+			if (managed) await verifyConnectionZone(profile, zone);
+			const connection = managed ? await ensureTunnel(profile) : null;
+			const client = cloudflareClient(connection ? await connectionProfile(connection) : profile);
 			const row = {
 				id: randomUUID(),
 				host_id: hostId,
 				mode: "named",
 				hostname,
-				account_id: profile.id,
+				account_id: connection ? null : profile.id,
+				connection_id: connection?.id ?? null,
 				zone_id: zone.zone_id,
 				status: "pending",
 				expires_on: null,
 			};
-			const previous = await client.prepare(row, await publications().where({ account_id: profile.id }));
-			await publications().insert(row);
+			const owner = connection ? { connection_id: connection.id } : { account_id: profile.id };
+			const previous = await client.prepare(row, await publications().where(owner));
+			try {
+				// Do not add a public mapping if the connector cannot register.
+				if (connection)
+					await startManagedConnector(executable, connection.id, await connectorToken(connection));
+				await publications().insert(row);
+			} catch (err) {
+				if (connection) await stopIdleConnector(connection.id);
+				throw err;
+			}
 			try {
 				// Until the private alias is installed, even a live Cloudflare DNS record cannot reach the app.
 				await client.publish(row, service, previous);
@@ -203,8 +281,12 @@ const cloudflare = {
 				await publications().where({ id: row.id }).update({ status: "active" });
 				return view({ ...row, status: "active" });
 			} catch (err) {
-				await closeTunnelIngress(row.id);
-				await publications().where({ id: row.id }).update({ status: "cleanup_required" });
+				try {
+					await closeTunnelIngress(row.id);
+					await publications().where({ id: row.id }).update({ status: "cleanup_required" });
+				} finally {
+					if (connection) await stopIdleConnector(connection.id);
+				}
 				throw err;
 			}
 		});
@@ -258,6 +340,23 @@ const cloudflare = {
 		await publications().where({ mode: "quick" }).del();
 		await publications().where({ status: "pending" }).update({ status: "cleanup_required" });
 		await syncIngress();
+		const executable = tunnelOrigin() && (await quickExecutable());
+		if (!executable) return;
+		const desired = await publications()
+			.distinct("connection_id")
+			.where({ mode: "named", status: "active" })
+			.whereNotNull("connection_id");
+		for (const { connection_id } of desired) {
+			try {
+				const connection = await loadConnection(connection_id);
+				await restoreManagedConnector(executable, connection_id, await connectorToken(connection));
+			} catch {
+				logger.warn("A managed Cloudflare connector could not be restored. Check the connection settings.");
+			}
+		}
+	},
+	async shutdown() {
+		await stopManagedConnectors();
 	},
 };
 

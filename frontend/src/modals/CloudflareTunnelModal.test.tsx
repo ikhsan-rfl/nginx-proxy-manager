@@ -43,9 +43,21 @@ const accounts = [
 	},
 ];
 
+const managed = {
+	id: accounts[0].id,
+	name: "Managed account",
+	account_id: "f".repeat(32),
+	auth_type: "manual",
+	tunnel_id: null,
+	token_configured: true,
+	domains: [{ name: "tools.example.com", zone_id: "f".repeat(32) }],
+};
+
 interface Publication {
 	hostname: string | null;
 	account_id: number | null;
+	connection_id?: number;
+	connector_status?: "connecting" | "connected" | "offline";
 	status: "active" | "pending" | "cleanup_required";
 	expires_on: string | null;
 }
@@ -60,23 +72,34 @@ const quickPublication = (overrides: Partial<Publication> = {}): Publication => 
 const json = (payload: unknown, status = 200) => new Response(JSON.stringify(payload), { status });
 const fetchMock = vi.fn<typeof fetch>();
 let settings: { accounts: typeof accounts; quick_available: boolean; named_available: boolean };
+let managedSettings: { connections: (typeof managed)[]; managed_available: boolean };
 let publications: Record<"named" | "quick", Publication | null>;
 let publicationsError: boolean;
 let quickError: boolean;
 
 beforeEach(() => {
 	settings = { accounts, quick_available: true, named_available: true };
+	managedSettings = { connections: [], managed_available: true };
 	publications = { named: null, quick: null };
 	quickError = false;
 	publicationsError = false;
 	fetchMock.mockImplementation(async (url, init) => {
 		if (url === "/api/cloudflare/accounts" && init?.method === "GET") return json(settings);
+		if (url === "/api/cloudflare/connections" && init?.method === "GET") {
+			return json({ ...managedSettings, oauth_available: false });
+		}
 		if (url === hostEndpoint && init?.method === "GET") {
 			return publicationsError ? json({ error: { message: "State lookup failed." } }, 503) : json(publications);
 		}
 		if (url === `${hostEndpoint}/named` && init?.method === "POST") {
-			const { hostname, account_id } = JSON.parse(String(init.body));
-			publications.named = { hostname, account_id, status: "active", expires_on: null };
+			const { hostname, account_id, connection_id } = JSON.parse(String(init.body));
+			publications.named = {
+				hostname,
+				account_id: account_id ?? null,
+				status: "active",
+				expires_on: null,
+				...(connection_id ? { connection_id, connector_status: "connecting" } : {}),
+			};
 			return json(publications.named);
 		}
 		if (url === `${hostEndpoint}/quick` && init?.method === "POST") {
@@ -156,7 +179,7 @@ describe("Cloudflare Tunnel", () => {
 		const select = await pane.findByRole("combobox", { name: "Cloudflare account" });
 		const publish = pane.getByRole("button", { name: "Publish domain" });
 		expect(publish).toBeDisabled();
-		fireEvent.change(select, { target: { value: "1" } });
+		fireEvent.change(select, { target: { value: "external:1" } });
 		const hostname = pane.getByRole("combobox", { name: "Public hostname" });
 		expect(hostname).toHaveValue("app.example.com");
 		expect(
@@ -169,7 +192,7 @@ describe("Cloudflare Tunnel", () => {
 		expect(await pane.findByText(/Publishing nested.tools.example.com makes this service reachable/)).toBeVisible();
 		fireEvent.click(pane.getByRole("checkbox", { name: acknowledgement }));
 		expect(pane.getByRole("button", { name: "Publish domain" })).toBeEnabled();
-		fireEvent.change(select, { target: { value: "2" } });
+		fireEvent.change(select, { target: { value: "external:2" } });
 		expect(pane.getByRole("checkbox", { name: acknowledgement })).not.toBeChecked();
 		expect(pane.getByRole("combobox", { name: "Public hostname" })).toHaveValue("docs.example.org");
 		expect(pane.getByRole("button", { name: "Publish domain" })).toBeDisabled();
@@ -187,6 +210,36 @@ describe("Cloudflare Tunnel", () => {
 		expect(quick.getByRole("textbox", { name: "Public URL" })).toHaveValue(quickUrl);
 	});
 
+	it("publishes a managed hostname using the connection ID and reports connector state separately", async () => {
+		managedSettings.connections = [managed];
+		renderTunnel();
+		const pane = await chooseMode("Custom domain");
+		const select = await pane.findByRole("combobox", { name: "Cloudflare account" });
+		const managedOption = await pane.findByRole("option", { name: managed.name });
+		expect(managedOption).toHaveValue("managed:1");
+		expect(await pane.findByRole("option", { name: accounts[0].name })).toHaveValue("external:1");
+
+		fireEvent.change(select, { target: { value: "managed:1" } });
+		expect(pane.getByRole("combobox", { name: "Public hostname" })).toHaveValue("nested.tools.example.com");
+		expect(pane.getByText("Matching domain: tools.example.com")).toBeVisible();
+		expect(pane.getByRole("button", { name: "Publish domain" })).toBeDisabled();
+		fireEvent.click(await pane.findByRole("checkbox", { name: acknowledgement }));
+		fireEvent.click(pane.getByRole("button", { name: "Publish domain" }));
+
+		expect(await pane.findByRole("textbox", { name: "Configured URL" })).toHaveValue(
+			"https://nested.tools.example.com",
+		);
+		expect(pane.queryByRole("textbox", { name: "Public URL" })).not.toBeInTheDocument();
+		expect(pane.getByText("Publication configured.")).toBeVisible();
+		expect(pane.getByText("Connector is connecting.")).toBeVisible();
+		expect(posted()).toEqual([
+			[
+				`${hostEndpoint}/named`,
+				expect.objectContaining({ body: '{"connection_id":1,"hostname":"nested.tools.example.com"}' }),
+			],
+		]);
+	});
+
 	it("disables publication for unavailable modes, missing credentials and non-matching accounts", async () => {
 		settings.quick_available = false;
 		settings.accounts = [
@@ -198,10 +251,10 @@ describe("Cloudflare Tunnel", () => {
 		expect(screen.getByRole("button", { name: "Start sharing" })).toBeDisabled();
 		const pane = await chooseMode("Custom domain");
 		const select = await pane.findByRole("combobox", { name: "Cloudflare account" });
-		fireEvent.change(select, { target: { value: "1" } });
+		fireEvent.change(select, { target: { value: "external:1" } });
 		expect(pane.getByText(/API token is not configured/)).toBeVisible();
 		expect(pane.getByRole("button", { name: "Publish domain" })).toBeDisabled();
-		fireEvent.change(select, { target: { value: "2" } });
+		fireEvent.change(select, { target: { value: "external:2" } });
 		expect(pane.getByText(/No hostname on this proxy host matches/)).toBeVisible();
 		expect(pane.getByRole("button", { name: "Publish domain" })).toBeDisabled();
 		expect(posted()).toHaveLength(0);

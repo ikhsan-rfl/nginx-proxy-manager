@@ -118,6 +118,128 @@
 			],
 			"additionalProperties": false
 		},
+		"connection_id": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 2147483647
+		},
+		"managed_account_id": {
+			"type": "string",
+			"pattern": "^[a-f0-9]{32}$"
+		},
+		"managed_domain": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 3,
+					"maxLength": 254
+				},
+				"zone_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{32}$"
+				}
+			},
+			"required": [
+				"name",
+				"zone_id"
+			],
+			"additionalProperties": false
+		},
+		"api_token": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "^[A-Za-z0-9._~+/-]+=*$",
+			"writeOnly": true
+		},
+		"connection_input": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				},
+				"account_id": {
+					"type": "string",
+					"pattern": "^[a-fA-F0-9]{32}$"
+				},
+				"api_token": {
+					"description": "Stored encrypted when supplied. Omit to use the legacy server environment variable.",
+					"$ref": "#/$defs/api_token"
+				}
+			},
+			"required": [
+				"name",
+				"account_id"
+			],
+			"additionalProperties": false
+		},
+		"connection": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/connection_id"
+				},
+				"name": {
+					"type": "string"
+				},
+				"account_id": {
+					"$ref": "#/$defs/managed_account_id"
+				},
+				"auth_type": {
+					"type": "string",
+					"enum": [
+						"manual",
+						"oauth"
+					]
+				},
+				"domains": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/managed_domain"
+					}
+				},
+				"tunnel_id": {
+					"anyOf": [
+						{
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"token_configured": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"account_id",
+				"auth_type",
+				"domains",
+				"tunnel_id",
+				"token_configured"
+			],
+			"additionalProperties": false
+		},
+		"oauth_flow_id": {
+			"description": "Unpadded base64url encoding of 32 random bytes",
+			"type": "string",
+			"pattern": "^[A-Za-z0-9_-]{43}$"
+		},
+		"oauth_code": {
+			"description": "Opaque Cloudflare authorization code containing only visible ASCII (no spaces)",
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 2048,
+			"pattern": "^[\\x21-\\x7E]+$"
+		},
 		"publication": {
 			"type": "object",
 			"properties": {
@@ -143,6 +265,19 @@
 						{
 							"type": "null"
 						}
+					]
+				},
+				"connection_id": {
+					"description": "Present only for named publications using a managed connection",
+					"$ref": "#/$defs/connection_id"
+				},
+				"connector_status": {
+					"description": "Connector status for a managed connection",
+					"type": "string",
+					"enum": [
+						"connecting",
+						"connected",
+						"offline"
 					]
 				},
 				"status": {
@@ -171,6 +306,27 @@
 				"status",
 				"expires_on"
 			],
+			"if": {
+				"anyOf": [
+					{
+						"required": [
+							"connection_id"
+						]
+					},
+					{
+						"required": [
+							"connector_status"
+						]
+					}
+				]
+			},
+			"then": {
+				"properties": {
+					"account_id": {
+						"type": "null"
+					}
+				}
+			},
 			"additionalProperties": false
 		}
 	}

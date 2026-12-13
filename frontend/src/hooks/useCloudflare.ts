@@ -1,14 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
 	type CloudflareAccountInput,
+	type CloudflareConnection,
+	type CloudflareConnections,
 	type CloudflareDomain,
 	type CloudflareMode,
 	type CloudflarePublicationInput,
 	type CloudflarePublications,
 	type CloudflareSettings,
+	connectCloudflareOAuth,
 	deleteCloudflareAccount,
+	deleteCloudflareConnection,
 	getCloudflareAccounts,
+	getCloudflareConnections,
 	getCloudflarePublications,
+	refreshCloudflareConnection,
 	saveCloudflareAccount,
 	setCloudflarePublication,
 } from "src/api/backend/cloudflare";
@@ -16,7 +22,9 @@ import { intl } from "src/locale";
 
 export const cloudflareSettingsPath = "/settings?tab=cloudflare";
 export const cloudflareTokenPrefix = "CLOUDFLARE_API_TOKEN_";
+export const cloudflareAccountIdPattern = /^[a-f0-9]{32}$/i;
 const accountsKey = ["cloudflare", "accounts"] as const;
+const connectionsKey = ["cloudflare", "connections"] as const;
 const hostKey = (id: number) => ["cloudflare", "hosts", id] as const;
 
 export function useCloudflareAccounts() {
@@ -57,14 +65,72 @@ export function useDeleteCloudflareAccount() {
 	});
 }
 
+export function useCloudflareConnections() {
+	return useQuery({ queryKey: connectionsKey, queryFn: getCloudflareConnections, retry: false });
+}
+
+function useUpdateCloudflareConnection<Input>(mutationFn: (input: Input) => Promise<CloudflareConnection>) {
+	const onSuccess = useUpdateCloudflareConnectionCache();
+	return useMutation({ mutationFn, retry: false, onSuccess });
+}
+
+export function useUpdateCloudflareConnectionCache() {
+	const client = useQueryClient();
+	return async (saved: CloudflareConnection) => {
+		await client.cancelQueries({ queryKey: connectionsKey });
+		client.setQueryData<CloudflareConnections>(connectionsKey, (current) => {
+			if (!current) return current;
+			const exists = current.connections.some(({ id }) => id === saved.id);
+			const connections = exists
+				? current.connections.map((connection) => (connection.id === saved.id ? saved : connection))
+				: [...current.connections, saved];
+			return { ...current, connections };
+		});
+		await client.invalidateQueries({ queryKey: connectionsKey });
+	};
+}
+
+export function useRefreshCloudflareConnection() {
+	return useUpdateCloudflareConnection(refreshCloudflareConnection);
+}
+
+export function useConnectCloudflareOAuth() {
+	return useUpdateCloudflareConnection(connectCloudflareOAuth);
+}
+
+export function useDeleteCloudflareConnection() {
+	const client = useQueryClient();
+	return useMutation({
+		mutationFn: deleteCloudflareConnection,
+		onSuccess: async (_, id) => {
+			await client.cancelQueries({ queryKey: connectionsKey });
+			client.setQueryData<CloudflareConnections>(connectionsKey, (current) =>
+				current
+					? { ...current, connections: current.connections.filter((connection) => connection.id !== id) }
+					: current,
+			);
+			await client.invalidateQueries({ queryKey: connectionsKey });
+		},
+	});
+}
+
 export function useCloudflarePublications(hostId: number) {
 	return useQuery({
 		queryKey: hostKey(hostId),
 		queryFn: () => getCloudflarePublications(hostId),
 		retry: false,
 		refetchInterval: ({ state: { data } }) => {
-			if (data?.named?.status === "pending" || data?.quick?.status === "pending") return 5_000;
-			return data?.quick?.status === "active" ? 15_000 : false;
+			if (
+				data?.named?.status === "pending" ||
+				data?.quick?.status === "pending" ||
+				(data?.named?.status === "active" && data.named.connectorStatus === "connecting")
+			) {
+				return 5_000;
+			}
+			return data?.quick?.status === "active" ||
+				(data?.named?.status === "active" && data.named.connectionId != null)
+				? 15_000
+				: false;
 		},
 	});
 }

@@ -1,0 +1,47 @@
+{
+	"parameters": [
+		{
+			"name": "connectionID",
+			"in": "path",
+			"required": true,
+			"schema": {
+				"$ref": "../../components/cloudflare.json#/$defs/connection_id"
+			}
+		}
+	],
+	"post": {
+		"operationId": "refreshCloudflareConnection",
+		"summary": "Refresh the discovered domains of a managed Cloudflare connection",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "../../components/cloudflare.json#/$defs/connection"
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Managed onboarding unavailable or Cloudflare API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Connection not found"
+			}
+		}
+	}
+}

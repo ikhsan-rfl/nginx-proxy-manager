@@ -24,9 +24,49 @@ export interface CloudflareSettings {
 	quickAvailable: boolean;
 }
 
+export interface CloudflareConnectionInput {
+	name: string;
+	accountId: string;
+}
+
+export interface CloudflareManualConnectionInput extends CloudflareConnectionInput {
+	apiToken: string;
+}
+
+export interface CloudflareConnection extends CloudflareConnectionInput {
+	id: number;
+	authType: "manual" | "oauth";
+	domains: CloudflareDomain[];
+	tunnelId: string | null;
+	tokenConfigured: boolean;
+}
+
+export interface CloudflareConnections {
+	connections: CloudflareConnection[];
+	managedAvailable: boolean;
+	oauthAvailable: boolean;
+}
+
+export interface CloudflareOAuthSelection {
+	selectionId: string;
+	accounts: (CloudflareConnectionInput & { domains: CloudflareDomain[] })[];
+}
+
+interface CloudflareOAuthCallback {
+	state: string;
+	code: string;
+}
+
+interface CloudflareOAuthConnectInput {
+	selectionId: string;
+	accountId: string;
+}
+
 export interface CloudflarePublication {
 	hostname: string | null;
 	accountId: number | null;
+	connectionId?: number | null;
+	connectorStatus?: "connecting" | "connected" | "offline";
 	status: "active" | "pending" | "cleanup_required";
 	expiresOn: string | null;
 }
@@ -36,11 +76,15 @@ export type CloudflareMode = keyof CloudflarePublicationInput;
 export type CloudflareQuickDuration = 15 | 30 | 60;
 
 export interface CloudflarePublicationInput {
-	named: { accountId: number; hostname: string };
+	named:
+		| { accountId: number; connectionId?: never; hostname: string }
+		| { connectionId: number; accountId?: never; hostname: string };
 	quick: { duration: CloudflareQuickDuration };
 }
 
 const accountsUrl = "/cloudflare/accounts";
+const connectionsUrl = "/cloudflare/connections";
+const oauthUrl = "/cloudflare/oauth";
 const hostUrl = (hostId: number) => `/cloudflare/hosts/${hostId}`;
 
 export async function getCloudflareAccounts(): Promise<CloudflareSettings> {
@@ -57,6 +101,48 @@ export async function saveCloudflareAccount(
 
 export async function deleteCloudflareAccount(id: number): Promise<void> {
 	await api.del({ url: `${accountsUrl}/${id}` });
+}
+
+export async function getCloudflareConnections(): Promise<CloudflareConnections> {
+	return api.get({ url: connectionsUrl });
+}
+
+export async function createCloudflareConnection({
+	name,
+	accountId,
+	apiToken,
+}: CloudflareManualConnectionInput): Promise<CloudflareConnection> {
+	return api.post({ url: connectionsUrl, data: { name, accountId, apiToken } });
+}
+
+export async function replaceCloudflareConnectionToken(id: number, apiToken: string): Promise<CloudflareConnection> {
+	return api.put({ url: `${connectionsUrl}/${id}/token`, data: { apiToken } });
+}
+
+export async function refreshCloudflareConnection(id: number): Promise<CloudflareConnection> {
+	return api.post({ url: `${connectionsUrl}/${id}/refresh`, data: {} });
+}
+
+export async function deleteCloudflareConnection(id: number): Promise<void> {
+	await api.del({ url: `${connectionsUrl}/${id}` });
+}
+
+export async function startCloudflareOAuth(): Promise<{ authorizationUrl: string }> {
+	return api.post({ url: `${oauthUrl}/start`, data: {} });
+}
+
+export async function completeCloudflareOAuth({
+	state,
+	code,
+}: CloudflareOAuthCallback): Promise<CloudflareOAuthSelection> {
+	return api.post({ url: `${oauthUrl}/complete`, data: { state, code } });
+}
+
+export async function connectCloudflareOAuth({
+	selectionId,
+	accountId,
+}: CloudflareOAuthConnectInput): Promise<CloudflareConnection> {
+	return api.post({ url: `${oauthUrl}/connect`, data: { selectionId, accountId } });
 }
 
 export async function getCloudflarePublications(hostId: number): Promise<CloudflarePublications> {

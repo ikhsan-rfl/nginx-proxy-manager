@@ -4,6 +4,7 @@ import { Alert, Form } from "react-bootstrap";
 import type { CloudflareAccount, CloudflareAccountInput, CloudflareDomain } from "src/api/backend/cloudflare";
 import { Button, Loading } from "src/components";
 import {
+	cloudflareAccountIdPattern,
 	cloudflareErrorMessage,
 	cloudflareTokenPrefix,
 	normalizeCloudflareDomain,
@@ -13,8 +14,8 @@ import {
 } from "src/hooks/useCloudflare";
 import { intl, T } from "src/locale";
 import { showDeleteConfirmModal } from "src/modals/DeleteConfirmModal";
+import CloudflareConnections from "./CloudflareConnections";
 
-const idPattern = /^[a-f0-9]{32}$/i;
 const uuidPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const tokenEnvironmentPattern = /^CLOUDFLARE_API_TOKEN_[A-Z0-9_]{1,48}$/;
 
@@ -70,7 +71,7 @@ function AccountForm({ account, accounts, onClose }: AccountFormProps) {
 		if (accounts.some((item) => item.id !== account?.id && item.name.toLowerCase() === name.toLowerCase())) {
 			return fail("cloudflare.duplicate-account");
 		}
-		if (!idPattern.test(accountId)) return fail("cloudflare.invalid-account-id");
+		if (!cloudflareAccountIdPattern.test(accountId)) return fail("cloudflare.invalid-account-id");
 		if (!uuidPattern.test(tunnelId)) return fail("cloudflare.invalid-tunnel-id");
 		if (!tokenEnvironmentPattern.test(tokenEnvironment)) {
 			return fail("cloudflare.invalid-token-environment", { prefix: cloudflareTokenPrefix });
@@ -82,7 +83,7 @@ function AccountForm({ account, accounts, onClose }: AccountFormProps) {
 			const domain = normalizeCloudflareDomain(input.name);
 			if (!domain) return fail("cloudflare.invalid-domain", { domain: input.name });
 			const zoneId = input.zoneId.trim().toLowerCase();
-			if (!idPattern.test(zoneId)) return fail("cloudflare.invalid-zone-id", { domain });
+			if (!cloudflareAccountIdPattern.test(zoneId)) return fail("cloudflare.invalid-zone-id", { domain });
 			if (names.has(domain)) return fail("cloudflare.duplicate-domain", { domain });
 			names.add(domain);
 			domains.push({ name: domain, zoneId });
@@ -95,7 +96,7 @@ function AccountForm({ account, accounts, onClose }: AccountFormProps) {
 	return (
 		<Form className="border-bottom pb-3 mb-3" noValidate onSubmit={save}>
 			<h4>
-				<T id={account ? "cloudflare.edit-account" : "cloudflare.add-account"} />
+				<T id={account ? "cloudflare.edit-external-profile" : "cloudflare.add-external-profile"} />
 			</h4>
 			{error && (
 				<Alert variant="danger" className="text-break">
@@ -200,7 +201,8 @@ function AccountForm({ account, accounts, onClose }: AccountFormProps) {
 	);
 }
 
-export default function Cloudflare() {
+function ExternalAccounts() {
+	const id = useId();
 	const settings = useCloudflareAccounts();
 	const deleteAccount = useDeleteCloudflareAccount();
 	const [editing, setEditing] = useState<CloudflareAccount | "new" | null>(null);
@@ -217,13 +219,13 @@ export default function Cloudflare() {
 	};
 
 	return (
-		<div className="card-body">
+		<section className="border-top pt-4 mt-4" aria-labelledby={`${id}-title`}>
 			<div className="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-3">
-				<h3 className="m-0">
-					<T id="cloudflare.accounts" />
+				<h3 className="m-0" id={`${id}-title`}>
+					<T id="cloudflare.external-profiles" />
 				</h3>
-				<Button actionType="primary" disabled={actionsDisabled} onClick={() => setEditing("new")}>
-					<T id="cloudflare.add-account" />
+				<Button disabled={actionsDisabled} onClick={() => setEditing("new")}>
+					<T id="cloudflare.add-external-profile" />
 				</Button>
 			</div>
 			<p className="text-secondary">
@@ -258,7 +260,7 @@ export default function Cloudflare() {
 			)}
 			{settings.isSuccess && !accounts.length && !editing && (
 				<p className="text-secondary mb-0">
-					<T id="cloudflare.no-accounts" />
+					<T id="cloudflare.no-external-profiles" />
 				</p>
 			)}
 			<div className="list-group list-group-flush">
@@ -317,6 +319,15 @@ export default function Cloudflare() {
 					</div>
 				))}
 			</div>
+		</section>
+	);
+}
+
+export default function Cloudflare() {
+	return (
+		<div className="card-body">
+			<CloudflareConnections />
+			<ExternalAccounts />
 		</div>
 	);
 }

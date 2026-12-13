@@ -26,7 +26,7 @@
 		},
 		{
 			"name": "cloudflare",
-			"description": "Administrator-only Cloudflare Tunnel management"
+			"description": "Cloudflare Tunnel management (administrator-only except for the OAuth callback)"
 		},
 		{
 			"name": "logs",
@@ -95,6 +95,18 @@
 		"/cloudflare/accounts/{accountID}": {
 			"$ref": "./paths/cloudflare/account.json"
 		},
+		"/cloudflare/connections": {
+			"$ref": "./paths/cloudflare/connections.json"
+		},
+		"/cloudflare/connections/{connectionID}": {
+			"$ref": "./paths/cloudflare/connection.json"
+		},
+		"/cloudflare/connections/{connectionID}/refresh": {
+			"$ref": "./paths/cloudflare/connection-refresh.json"
+		},
+		"/cloudflare/connections/{connectionID}/token": {
+			"$ref": "./paths/cloudflare/connection-token.json"
+		},
 		"/cloudflare/hosts/{hostID}": {
 			"$ref": "./paths/cloudflare/host.json"
 		},
@@ -103,6 +115,18 @@
 		},
 		"/cloudflare/hosts/{hostID}/quick": {
 			"$ref": "./paths/cloudflare/quick.json"
+		},
+		"/cloudflare/oauth/callback": {
+			"$ref": "./paths/cloudflare/oauth-callback.json"
+		},
+		"/cloudflare/oauth/complete": {
+			"$ref": "./paths/cloudflare/oauth-complete.json"
+		},
+		"/cloudflare/oauth/connect": {
+			"$ref": "./paths/cloudflare/oauth-connect.json"
+		},
+		"/cloudflare/oauth/start": {
+			"$ref": "./paths/cloudflare/oauth-start.json"
 		},
 		"/logs/sources": {
 			"get": {

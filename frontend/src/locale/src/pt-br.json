@@ -284,8 +284,20 @@
 	"cloudflare.add-domain": {
 		"defaultMessage": "Adicionar domínio"
 	},
+	"cloudflare.add-external-profile": {
+		"defaultMessage": "Adicionar perfil externo"
+	},
+	"cloudflare.api-token": {
+		"defaultMessage": "Token de API da Cloudflare"
+	},
+	"cloudflare.api-token-help": {
+		"defaultMessage": "Use um token de API com permissões limitadas, não um token de túnel. O NPM o armazena de forma criptografada e não o exibe novamente."
+	},
 	"cloudflare.choose-account": {
 		"defaultMessage": "Selecione uma conta"
+	},
+	"cloudflare.configured-url": {
+		"defaultMessage": "URL configurada"
 	},
 	"cloudflare.confirm-exposure": {
 		"defaultMessage": "Entendo que isso tornará o serviço acessível pela internet."
@@ -296,11 +308,47 @@
 	"cloudflare.confirm-quick": {
 		"defaultMessage": "Ao iniciar o compartilhamento, será criada uma URL pública. Qualquer pessoa com a URL pode acessar o serviço. Só continue se for seguro expô-lo."
 	},
+	"cloudflare.connect-account": {
+		"defaultMessage": "Conectar conta"
+	},
+	"cloudflare.connect-to-cloudflare": {
+		"defaultMessage": "Conectar à Cloudflare"
+	},
+	"cloudflare.connection-credentials-unavailable": {
+		"defaultMessage": "As credenciais da Cloudflare não estão configuradas para esta conexão."
+	},
+	"cloudflare.connections": {
+		"defaultMessage": "Conexões gerenciadas"
+	},
+	"cloudflare.connections-description": {
+		"defaultMessage": "Conecte uma conta da Cloudflare para descobrir suas zonas DNS. O Nginx Proxy Manager cria o túnel e inicia o conector quando você publica o primeiro domínio."
+	},
+	"cloudflare.connections-load-failed": {
+		"defaultMessage": "Não foi possível carregar as conexões gerenciadas da Cloudflare."
+	},
+	"cloudflare.connector-connected": {
+		"defaultMessage": "O conector está conectado."
+	},
+	"cloudflare.connector-connecting": {
+		"defaultMessage": "O conector está se conectando."
+	},
+	"cloudflare.connector-offline": {
+		"defaultMessage": "O conector está offline."
+	},
+	"cloudflare.connector-status-help": {
+		"defaultMessage": "O status do conector não confirma se o nome do host é resolvido ou se o serviço está acessível."
+	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Remover conta da Cloudflare"
 	},
 	"cloudflare.delete-account-description": {
 		"defaultMessage": "Remover {name} do Nginx Proxy Manager? Antes, despublique os domínios dessa conta ou conclua a limpeza."
+	},
+	"cloudflare.delete-connection": {
+		"defaultMessage": "Excluir conexão gerenciada"
+	},
+	"cloudflare.delete-connection-description": {
+		"defaultMessage": "Excluir {name} e o túnel da Cloudflare gerenciado pelo Nginx Proxy Manager, caso exista? Cancele a publicação dos domínios antes de excluir."
 	},
 	"cloudflare.domain-name": {
 		"defaultMessage": "Nome de domínio"
@@ -323,11 +371,17 @@
 	"cloudflare.edit-account": {
 		"defaultMessage": "Editar conta da Cloudflare"
 	},
+	"cloudflare.edit-external-profile": {
+		"defaultMessage": "Editar perfil externo"
+	},
 	"cloudflare.expired": {
 		"defaultMessage": "O link expirou. Aguarde o servidor concluir a limpeza ou pare de compartilhar agora."
 	},
 	"cloudflare.expires": {
 		"defaultMessage": "O compartilhamento está programado para terminar em {time}."
+	},
+	"cloudflare.external-profiles": {
+		"defaultMessage": "Perfis de túneis externos"
 	},
 	"cloudflare.host-disabled": {
 		"defaultMessage": "Ative este host de proxy antes de iniciar uma nova publicação por túnel. Ainda é possível remover uma publicação existente."
@@ -337,6 +391,9 @@
 	},
 	"cloudflare.invalid-account-id": {
 		"defaultMessage": "Informe um ID de conta da Cloudflare com 32 caracteres hexadecimais."
+	},
+	"cloudflare.invalid-api-token": {
+		"defaultMessage": "Informe um token de API da Cloudflare válido, sem espaços."
 	},
 	"cloudflare.invalid-domain": {
 		"defaultMessage": "Informe um nome de domínio válido no lugar de {domain}."
@@ -350,6 +407,15 @@
 	"cloudflare.invalid-zone-id": {
 		"defaultMessage": "Informe um ID de zona com 32 caracteres hexadecimais para {domain}."
 	},
+	"cloudflare.managed-unavailable": {
+		"defaultMessage": "Este servidor não pode publicar por túneis gerenciados. Verifique se os túneis nomeados estão habilitados e se o cloudflared está instalado."
+	},
+	"cloudflare.manual-connection": {
+		"defaultMessage": "Conexão manual"
+	},
+	"cloudflare.manual-connection-help": {
+		"defaultMessage": "O NPM descobre os domínios que este token pode acessar. Conectar uma conta não publica um nome de host."
+	},
 	"cloudflare.matching-domain": {
 		"defaultMessage": "Domínio correspondente: {domain}"
 	},
@@ -360,16 +426,52 @@
 		"defaultMessage": "Domínio personalizado"
 	},
 	"cloudflare.named-description": {
-		"defaultMessage": "Publique um nome deste host de proxy por um túnel da Cloudflare já configurado."
+		"defaultMessage": "Publique um dos nomes deste host de proxy por uma conexão gerenciada da Cloudflare ou um túnel existente."
 	},
 	"cloudflare.named-unavailable": {
 		"defaultMessage": "Os túneis nomeados não estão disponíveis neste servidor. Verifique a configuração do servidor."
 	},
 	"cloudflare.no-accounts": {
-		"defaultMessage": "Ainda não há contas. Adicione uma conta com os domínios que deseja publicar."
+		"defaultMessage": "Ainda não há contas. Conecte uma conta da Cloudflare ou adicione um perfil externo nas Configurações."
+	},
+	"cloudflare.no-connections": {
+		"defaultMessage": "Ainda não há conexões gerenciadas. Conecte uma conta da Cloudflare para começar."
+	},
+	"cloudflare.no-discovered-domains": {
+		"defaultMessage": "Nenhuma zona DNS encontrada."
+	},
+	"cloudflare.no-external-profiles": {
+		"defaultMessage": "Ainda não há perfis de túneis externos."
 	},
 	"cloudflare.no-matching-domain": {
 		"defaultMessage": "Nenhum nome deste host de proxy corresponde aos domínios da conta. Selecione outra conta ou atualize os domínios nas Configurações."
+	},
+	"cloudflare.oauth": {
+		"defaultMessage": "Conexão OAuth"
+	},
+	"cloudflare.oauth-account-option": {
+		"defaultMessage": "{name} (ID da conta: {accountId})"
+	},
+	"cloudflare.oauth-complete-failed": {
+		"defaultMessage": "Não foi possível concluir a autorização da Cloudflare. Comece de novo e verifique a conta e os escopos OAuth."
+	},
+	"cloudflare.oauth-no-accounts": {
+		"defaultMessage": "Nenhuma conta elegível da Cloudflare foi encontrada. Verifique a conta e os escopos OAuth."
+	},
+	"cloudflare.oauth-origin": {
+		"defaultMessage": "Abra o Nginx Proxy Manager no mesmo endereço HTTPS do retorno OAuth configurado para a Cloudflare e tente de novo."
+	},
+	"cloudflare.oauth-restart": {
+		"defaultMessage": "Feche esta janela e conecte-se à Cloudflare novamente para tentar de novo."
+	},
+	"cloudflare.oauth-selection-help": {
+		"defaultMessage": "Escolha a conta da Cloudflare e confira as zonas DNS disponíveis. Conectar não publica nenhum domínio."
+	},
+	"cloudflare.oauth-start-failed": {
+		"defaultMessage": "Não foi possível iniciar a autorização da Cloudflare. Verifique a configuração OAuth do servidor e tente de novo."
+	},
+	"cloudflare.oauth-unavailable": {
+		"defaultMessage": "O OAuth não está configurado neste servidor. Você ainda pode conectar manualmente informando um token de API da Cloudflare."
 	},
 	"cloudflare.open-settings": {
 		"defaultMessage": "Abrir configurações da Cloudflare"
@@ -395,8 +497,17 @@
 	"cloudflare.quick-unavailable": {
 		"defaultMessage": "Os túneis rápidos não estão disponíveis neste servidor. Verifique a configuração do servidor."
 	},
+	"cloudflare.refresh-domains": {
+		"defaultMessage": "Atualizar domínios"
+	},
 	"cloudflare.remove-domain": {
 		"defaultMessage": "Remover domínio {count}"
+	},
+	"cloudflare.replace-api-token": {
+		"defaultMessage": "Substituir token de API"
+	},
+	"cloudflare.replace-api-token-help": {
+		"defaultMessage": "Informe um novo token para {name}. Isso não recria o túnel nem interrompe as publicações existentes."
 	},
 	"cloudflare.request-failed": {
 		"defaultMessage": "A solicitação da Cloudflare falhou. Tente novamente."
@@ -411,7 +522,7 @@
 		"defaultMessage": "Cloudflare"
 	},
 	"cloudflare.settings-description": {
-		"defaultMessage": "Adicione uma conta com um túnel existente na Cloudflare e as zonas DNS em que deseja publicar."
+		"defaultMessage": "Use um túnel da Cloudflare existente e execute seu conector fora do Nginx Proxy Manager."
 	},
 	"cloudflare.start": {
 		"defaultMessage": "Iniciar compartilhamento"
@@ -421,6 +532,9 @@
 	},
 	"cloudflare.status-cleanup": {
 		"defaultMessage": "É necessário concluir a limpeza. O tráfego ainda pode chegar ao serviço."
+	},
+	"cloudflare.status-configured": {
+		"defaultMessage": "Publicação configurada."
 	},
 	"cloudflare.status-pending": {
 		"defaultMessage": "Operação do túnel pendente. Aguardando o servidor concluir."
