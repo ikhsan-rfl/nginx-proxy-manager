@@ -7,7 +7,9 @@ services:
       target: source-build
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3081:81"
+      - "80:80"
+      - "443:443"
+      - "81:81"
     environment:
       DB_SQLITE_FILE: /data/database.sqlite
       CLOUDFLARED_AUTO_UPDATE: "true"
