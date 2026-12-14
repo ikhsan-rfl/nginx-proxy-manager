@@ -69,7 +69,7 @@
 				}
 			},
 			"400": {
-				"description": "Invalid input, conflict, or Cloudflare API error"
+				"$ref": "../../components/cloudflare-error-response.json"
 			},
 			"403": {
 				"description": "Administrator required"

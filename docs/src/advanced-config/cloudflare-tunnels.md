@@ -141,6 +141,17 @@ NPM instance. NPM removes only its own routes and DNS records. The local route c
 restore access and use **Retry cleanup** before changing or deleting the profile or Proxy Host. You remain responsible
 for the external connector and tunnel lifecycle.
 
+## Troubleshoot Cloudflare API errors
+
+Set `DEBUG: "true"` under `services.app.environment` in Compose and recreate the container to enable Cloudflare API
+error diagnostics. Repeat the failing action. In the browser's Network tab, open the failed NPM `/api/cloudflare/`
+request and look for `debug.cloudflare` in the **Response**. The same summary appears in the app container logs.
+
+The summary can include the request operation, Cloudflare's HTTP status and numeric error codes, or the field types
+and ID-match checks for an unexpected tunnel configuration. It does not include tokens, provider error text, hostnames,
+IDs, or raw request or response bodies. Copy only the summary when sharing diagnostics. Remove `DEBUG` and recreate
+the container when you're done.
+
 ## Limits
 
 - One named publication and one Quick Tunnel per Proxy Host, up to four simultaneous Quick Tunnels in one NPM instance. Create other Proxy Hosts to publish additional hostnames.

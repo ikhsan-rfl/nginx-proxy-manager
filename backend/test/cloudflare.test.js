@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { aliasFor, cloudflareClient, cloudflareManagement, findZone, normalizeHostname } from "../lib/cloudflare.js";
+import {
+	aliasFor,
+	cloudflareClient,
+	cloudflareManagement,
+	findZone,
+	getCloudflareErrorDebug,
+	normalizeHostname,
+} from "../lib/cloudflare.js";
 import { tunnelOrigin } from "../lib/cloudflare-ingress.js";
 
 const profile = {
@@ -182,6 +189,92 @@ test("managed publication distinguishes absent configurations from malformed res
 		setup = api([[], invalid], true);
 		await assert.rejects(setup.client.prepare(row, []), /unexpected tunnel configuration/);
 	}
+});
+
+function restoreDebugAfter(t) {
+	const previous = process.env.DEBUG;
+	t.after(() => {
+		if (previous === undefined) delete process.env.DEBUG;
+		else process.env.DEBUG = previous;
+	});
+}
+
+test("debug describes an unexpected tunnel configuration without returning its contents", async (t) => {
+	restoreDebugAfter(t);
+	process.env.DEBUG = "true";
+	const invalid = {
+		...remoteConfig({ ingress: null, originRequest: { httpHostHeader: "internal.example.com" } }),
+		account_id: "d".repeat(32),
+		source: "private provider value",
+	};
+	const { client, management } = api([[], invalid, invalid], true);
+	const check = (error) => {
+		assert.match(error.message, /unexpected tunnel configuration/);
+		assert.deepEqual(getCloudflareErrorDebug(error), {
+			operation: "tunnel_configuration",
+			method: "GET",
+			reason: "unexpected_configuration",
+			http_status: 200,
+			config_type: "object",
+			ingress_type: "null",
+			source: "unexpected",
+			account_matches: false,
+			tunnel_matches: true,
+		});
+		return true;
+	};
+	await assert.rejects(client.prepare(row, []), check);
+	await assert.rejects(management.assertEmptyTunnel(profile.account_id, profile.tunnel_id), check);
+});
+
+test("Cloudflare API error codes are summarized only with DEBUG=true", async (t) => {
+	restoreDebugAfter(t);
+	for (const value of [undefined, "false", "true"]) {
+		if (value === undefined) delete process.env.DEBUG;
+		else process.env.DEBUG = value;
+		const reply = Response.json(
+			{
+				success: false,
+				errors: [{ code: 10000, message: "Token test_bearer+/= denied" }, { code: "sensitive string" }],
+				result: { token: "fake_connector_token" },
+			},
+			{ status: 403 },
+		);
+		const { management } = api([reply], true);
+		await assert.rejects(management.verifyAccount(profile.account_id), (error) => {
+			assert.match(error.message, /Cloudflare rejected the request \(HTTP 403\)/);
+			assert.deepEqual(
+				getCloudflareErrorDebug(error),
+				value === "true"
+					? {
+							operation: "tunnels",
+							method: "GET",
+							reason: "http_error",
+							http_status: 403,
+							error_codes: [10000],
+						}
+					: undefined,
+			);
+			return true;
+		});
+	}
+});
+
+test("debug summarizes an unreadable upstream response without its text", async (t) => {
+	restoreDebugAfter(t);
+	process.env.DEBUG = "true";
+	const { management } = api([new Response("not JSON: fake_secret")], true);
+	await assert.rejects(management.verifyAccount(profile.account_id), (error) => {
+		assert.match(error.message, /unreadable response/);
+		assert.deepEqual(getCloudflareErrorDebug(error), {
+			operation: "tunnels",
+			method: "GET",
+			reason: "unreadable_response",
+			http_status: 200,
+			error_codes: [],
+		});
+		return true;
+	});
 });
 
 test("managed deletion only accepts empty configurations, including inert Cloudflare defaults", async () => {

@@ -1,5 +1,5 @@
-// Cloudflare credentials and API responses stay on the backend. Never forward vendor errors:
-// they can contain request details. All paths below consist of validated identifiers.
+// Cloudflare credentials and raw API responses stay on the backend. Report only fixed diagnostic fields.
+// All paths below consist of validated identifiers.
 import errs from "./error.js";
 
 const ID = /^[a-f0-9]{32}$/;
@@ -105,8 +105,42 @@ function rejectedRequest(status) {
 	);
 }
 
+// Only summaries created here can reach the Cloudflare debug response or logs.
+const diagnostics = new WeakMap();
+const debugEnabled = () => process.env.DEBUG === "true";
+
+function withDiagnostic(error, summarize) {
+	if (debugEnabled()) diagnostics.set(error, summarize());
+	return error;
+}
+
+function getCloudflareErrorDebug(error) {
+	return debugEnabled() ? diagnostics.get(error) : undefined;
+}
+
+function requestOperation(path) {
+	const [endpoint] = path.split("?", 1);
+	if (endpoint.endsWith("/configurations")) return "tunnel_configuration";
+	if (endpoint.endsWith("/token")) return "tunnel_connector_token";
+	if (endpoint.includes("/dns_records")) return "dns_records";
+	return endpoint.startsWith("/zones") ? "zones" : "tunnels";
+}
+
 function cloudflareApi(token, fetchImpl) {
 	return async (path, { method = "GET", body, allowMissing = false, createsTunnel = false, signal } = {}) => {
+		const report = (error, reason, status, payload) =>
+			withDiagnostic(error, () => ({
+				operation: requestOperation(path),
+				method,
+				reason,
+				http_status: status,
+				error_codes: Array.isArray(payload?.errors)
+					? payload.errors
+							.slice(0, 10)
+							.map((item) => item?.code)
+							.filter(Number.isSafeInteger)
+					: [],
+			}));
 		let response;
 		try {
 			response = await fetchImpl(`${API_BASE}${path}`, {
@@ -121,32 +155,47 @@ function cloudflareApi(token, fetchImpl) {
 				throw new Error("Unexpected API redirect.");
 			}
 		} catch {
-			if (createsTunnel) throw unknownCreateOutcome();
-			throw new errs.ConfigurationError(
-				"Could not complete the request to Cloudflare. Check the connection and retry.",
-			);
+			const error = createsTunnel
+				? unknownCreateOutcome()
+				: new errs.ConfigurationError(
+						"Could not complete the request to Cloudflare. Check the connection and retry.",
+					);
+			throw report(error, "request_failed");
 		}
+		const status = response.status;
 		if (!response.ok) {
-			void response.body?.cancel().catch(() => {});
-			if (allowMissing && response.status === 404) return null;
-			if (createsTunnel && (response.status === 408 || response.status >= 500)) throw unknownCreateOutcome();
-			throw rejectedRequest(response.status);
+			if (allowMissing && status === 404) {
+				void response.body?.cancel().catch(() => {});
+				return null;
+			}
+			let payload;
+			if (debugEnabled()) payload = await readJson(response).catch(() => undefined);
+			else void response.body?.cancel().catch(() => {});
+			const error =
+				createsTunnel && (status === 408 || status >= 500) ? unknownCreateOutcome() : rejectedRequest(status);
+			throw report(error, "http_error", status, payload);
 		}
-		if (method === "DELETE" && response.status === 204) return null;
+		if (method === "DELETE" && status === 204) return null;
 		let payload;
 		try {
 			payload = await readJson(response);
 		} catch {
-			if (createsTunnel) throw unknownCreateOutcome();
-			throw new errs.ConfigurationError(
-				"Cloudflare returned an unreadable response or exceeded its size or time limit.",
-			);
+			const error = createsTunnel
+				? unknownCreateOutcome()
+				: new errs.ConfigurationError(
+						"Cloudflare returned an unreadable response or exceeded its size or time limit.",
+					);
+			throw report(error, "unreadable_response", status);
 		}
 		if (payload?.success !== true) {
-			if (createsTunnel) throw unknownCreateOutcome();
-			throw rejectedRequest(response.status);
+			throw report(
+				createsTunnel ? unknownCreateOutcome() : rejectedRequest(status),
+				"api_error",
+				status,
+				payload,
+			);
 		}
-		return payload;
+		return { result: payload.result, result_info: payload.result_info, status };
 	};
 }
 
@@ -216,16 +265,45 @@ function hasNoCustomSettings(config) {
 	);
 }
 
-function managedConfig(result, accountId, tunnelId) {
+function valueType(value) {
+	if (value === undefined) return "absent";
+	if (value === null) return "null";
+	return Array.isArray(value) ? "array" : typeof value;
+}
+
+function unexpectedConfiguration(status, config, details = {}) {
+	return withDiagnostic(
+		new errs.ConfigurationError("Cloudflare returned an unexpected tunnel configuration."),
+		() => ({
+			operation: "tunnel_configuration",
+			method: "GET",
+			reason: "unexpected_configuration",
+			http_status: status,
+			config_type: valueType(config),
+			ingress_type: valueType(config?.ingress),
+			...details,
+		}),
+	);
+}
+
+function managedConfig({ result, status }, accountId, tunnelId) {
 	const config = result?.config;
+	const accountMatches = result?.account_id === undefined || result.account_id === accountId;
+	const tunnelMatches = result?.tunnel_id === undefined || result.tunnel_id === tunnelId;
+	const source = result?.source;
 	if (
 		!isRecord(config) ||
-		(result.account_id !== undefined && result.account_id !== accountId) ||
-		(result.tunnel_id !== undefined && result.tunnel_id !== tunnelId) ||
-		(result.source !== undefined && result.source !== "cloudflare") ||
+		!accountMatches ||
+		!tunnelMatches ||
+		(source !== undefined && source !== "cloudflare") ||
 		(config.ingress !== undefined && !Array.isArray(config.ingress))
 	) {
-		throw new errs.ConfigurationError("Cloudflare returned an unexpected tunnel configuration.");
+		throw unexpectedConfiguration(status, config, {
+			account_matches: accountMatches,
+			tunnel_matches: tunnelMatches,
+			source:
+				source === undefined ? "absent" : source === "local" || source === "cloudflare" ? source : "unexpected",
+		});
 	}
 	return { config, ingress: config.ingress ?? [] };
 }
@@ -253,12 +331,11 @@ function cloudflareClient(profile, fetchImpl = fetch) {
 	const getConfig = async () => {
 		const response = await api(`${tunnel}/configurations`, { allowMissing: true });
 		if (hasManagedToken && response !== null) {
-			return managedConfig(response.result, profile.account_id, profile.tunnel_id);
+			return managedConfig(response, profile.account_id, profile.tunnel_id);
 		}
 		const config = response?.result?.config ?? {};
 		const ingress = config.ingress ?? [];
-		if (!Array.isArray(ingress))
-			throw new errs.ConfigurationError("Cloudflare returned an unexpected tunnel configuration.");
+		if (!Array.isArray(ingress)) throw unexpectedConfiguration(response.status, config);
 		return { config, ingress };
 	};
 	const putConfig = (config) => request(`${tunnel}/configurations`, { method: "PUT", body: { config } });
@@ -529,7 +606,7 @@ function cloudflareManagement(token, fetchImpl = fetch) {
 				if (result.deleted_at != null || isRemotelyManaged(result)) return;
 				throw new errs.ValidationError("NPM will not delete a locally managed Cloudflare tunnel.");
 			}
-			const { config, ingress } = managedConfig(configuration.result, accountId, tunnelId);
+			const { config, ingress } = managedConfig(configuration, accountId, tunnelId);
 			const emptyIngress = ingress.length === 0 || (ingress.length === 1 && isBareFallback(ingress[0]));
 			if (!emptyIngress || !hasNoCustomSettings(config)) {
 				throw new errs.ValidationError(
@@ -549,6 +626,7 @@ export {
 	cloudflareClient,
 	cloudflareManagement,
 	findZone,
+	getCloudflareErrorDebug,
 	isCloudflareTunnelId,
 	isHexId as isCloudflareAccountId,
 	normalizeHostname,

@@ -1,0 +1,52 @@
+{
+	"description": "Invalid input, conflict, or Cloudflare API error",
+	"content": {
+		"application/json": {
+			"schema": {
+				"type": "object",
+				"required": ["error"],
+				"properties": {
+					"error": {
+						"$ref": "./error-object.json"
+					},
+					"debug": {
+						"type": "object",
+						"description": "Redacted Cloudflare diagnostics when DEBUG is exactly true.",
+						"required": ["cloudflare"],
+						"properties": {
+							"cloudflare": {
+								"type": "object",
+								"required": ["operation", "method", "reason"],
+								"additionalProperties": false,
+								"properties": {
+									"operation": {
+										"enum": ["tunnel_configuration", "tunnel_connector_token", "dns_records", "zones", "tunnels"]
+									},
+									"method": {
+										"enum": ["GET", "POST", "PUT", "DELETE"]
+									},
+									"reason": {
+										"enum": ["request_failed", "http_error", "unreadable_response", "api_error", "unexpected_configuration"]
+									},
+									"http_status": {
+										"type": "integer"
+									},
+									"error_codes": {
+										"type": "array",
+										"maxItems": 10,
+										"items": { "type": "integer" }
+									},
+									"config_type": { "type": "string" },
+									"ingress_type": { "type": "string" },
+									"source": { "enum": ["absent", "local", "cloudflare", "unexpected"] },
+									"account_matches": { "type": "boolean" },
+									"tunnel_matches": { "type": "boolean" }
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
