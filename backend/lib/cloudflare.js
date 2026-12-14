@@ -286,8 +286,19 @@ function unexpectedConfiguration(status, config, details = {}) {
 	);
 }
 
-function managedConfig({ result, status }, accountId, tunnelId) {
+function managedConfig({ result, status }, accountId, tunnelId, allowUnconfigured = false) {
 	const config = result?.config;
+	// Cloudflare can return a null config on the first publish instead of a 404.
+	if (
+		allowUnconfigured &&
+		status === 200 &&
+		config === null &&
+		result.source === "cloudflare" &&
+		result.account_id === accountId &&
+		result.tunnel_id === tunnelId
+	) {
+		return { config: {}, ingress: [] };
+	}
 	const accountMatches = result?.account_id === undefined || result.account_id === accountId;
 	const tunnelMatches = result?.tunnel_id === undefined || result.tunnel_id === tunnelId;
 	const source = result?.source;
@@ -328,10 +339,10 @@ function cloudflareClient(profile, fetchImpl = fetch) {
 		if (!Array.isArray(records)) throw new errs.ConfigurationError("Cloudflare returned unexpected DNS records.");
 		return records;
 	};
-	const getConfig = async () => {
+	const getConfig = async (allowUnconfigured = false) => {
 		const response = await api(`${tunnel}/configurations`, { allowMissing: true });
 		if (hasManagedToken && response !== null) {
-			return managedConfig(response, profile.account_id, profile.tunnel_id);
+			return managedConfig(response, profile.account_id, profile.tunnel_id, allowUnconfigured);
 		}
 		const config = response?.result?.config ?? {};
 		const ingress = config.ingress ?? [];
@@ -369,7 +380,7 @@ function cloudflareClient(profile, fetchImpl = fetch) {
 					"A DNS record already exists for this hostname. NPM will not overwrite it.",
 				);
 			}
-			const { config, ingress } = await getConfig();
+			const { config, ingress } = await getConfig(rows.length === 0);
 			const last = ingress.at(-1);
 			const matchesFallback = hasManagedToken
 				? isBareFallback(last)
