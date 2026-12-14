@@ -12,7 +12,6 @@ import {
 	deleteCloudflareConnection,
 	getCloudflareAccounts,
 	getCloudflareConnections,
-	getCloudflareConnectorHealth,
 	getCloudflarePublications,
 	getCloudflarePublishedHosts,
 	refreshCloudflareConnection,
@@ -69,17 +68,6 @@ export function useDeleteCloudflareAccount() {
 
 export function useCloudflareConnections() {
 	return useQuery({ queryKey: connectionsKey, queryFn: getCloudflareConnections, retry: false });
-}
-
-export function useCloudflareConnectorHealth(enabled: boolean) {
-	return useQuery({
-		queryKey: ["cloudflare", "connector-health"],
-		queryFn: getCloudflareConnectorHealth,
-		enabled,
-		retry: false,
-		refetchInterval: 5_000,
-		refetchIntervalInBackground: false,
-	});
 }
 
 function useUpdateCloudflareConnection<Input>(mutationFn: (input: Input) => Promise<CloudflareConnection>) {

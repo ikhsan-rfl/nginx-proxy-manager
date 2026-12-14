@@ -11,6 +11,7 @@ interface Props {
 	fullWidth?: boolean;
 	isLoading?: boolean;
 	disabled?: boolean;
+	"aria-describedby"?: string;
 	color?:
 		| "blue"
 		| "azure"
@@ -38,6 +39,7 @@ function Button({
 	fullWidth,
 	isLoading,
 	disabled,
+	"aria-describedby": ariaDescribedBy,
 }: Props) {
 	const myOnClick = () => {
 		!isLoading && onClick && onClick();
@@ -55,7 +57,13 @@ function Button({
 	);
 
 	return (
-		<button type={type || "button"} className={cns} onClick={myOnClick} disabled={disabled}>
+		<button
+			type={type || "button"}
+			className={cns}
+			onClick={myOnClick}
+			disabled={disabled}
+			aria-describedby={ariaDescribedBy}
+		>
 			{children}
 		</button>
 	);

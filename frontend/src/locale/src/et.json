@@ -299,9 +299,6 @@
 	"cloudflare.configured-url": {
 		"defaultMessage": "Seadistatud URL"
 	},
-	"cloudflare.confirm-exposure": {
-		"defaultMessage": "Saan aru, et teenus muutub internetist kättesaadavaks."
-	},
 	"cloudflare.confirm-named": {
 		"defaultMessage": "Aadressi {hostname} avaldamisel muutub teenus internetist kättesaadavaks. Jätka ainult siis, kui teenuse avalikustamine on ohutu."
 	},
@@ -341,9 +338,6 @@
 	"cloudflare.connector-external-stats": {
 		"defaultMessage": "NPM ei käita seda konnektorit, seega pole selle mõõdikud siin saadaval."
 	},
-	"cloudflare.connector-health-help": {
-		"defaultMessage": "Päringuid ja vigu loendatakse alates praeguse cloudflaredi protsessi käivitamisest. Konnektori olek ei kinnita, et teenus on avalikult kättesaadav."
-	},
 	"cloudflare.connector-idle": {
 		"defaultMessage": "Ei tööta"
 	},
@@ -370,9 +364,6 @@
 	},
 	"cloudflare.connector-requests": {
 		"defaultMessage": "Päringud"
-	},
-	"cloudflare.connector-shared-stats": {
-		"defaultMessage": "Need koguarvud hõlmavad kõiki selle hallatud tunneli hostinimesid."
 	},
 	"cloudflare.connector-status": {
 		"defaultMessage": "Konnektori olek"

@@ -7,12 +7,10 @@ import {
 	replaceCloudflareConnectionToken,
 } from "src/api/backend/cloudflare";
 import { Button, Loading } from "src/components";
-import { type ConnectorHealth, ConnectorHealthDetails } from "src/components/CloudflareConnectorHealth";
 import {
 	cloudflareAccountIdPattern,
 	cloudflareErrorMessage,
 	useCloudflareConnections,
-	useCloudflareConnectorHealth,
 	useDeleteCloudflareConnection,
 	useRefreshCloudflareConnection,
 	useUpdateCloudflareConnectionCache,
@@ -175,13 +173,11 @@ function ManualConnectionModal({ connection, onClose }: { connection?: Cloudflar
 
 function ConnectionRow({
 	connection,
-	health,
 	busy,
 	onReplaceToken,
 	onDelete,
 }: {
 	connection: CloudflareConnection;
-	health: ConnectorHealth;
 	busy: boolean;
 	onReplaceToken: () => void;
 	onDelete: () => void;
@@ -244,10 +240,9 @@ function ConnectionRow({
 				<dt className="col-sm-4">
 					<T id="cloudflare.domains" />
 				</dt>
-				<dd className="col-sm-8">
+				<dd className="col-sm-8 mb-0">
 					<DomainList domains={domains} />
 				</dd>
-				<ConnectorHealthDetails health={health} />
 			</dl>
 		</article>
 	);
@@ -257,11 +252,6 @@ export default function CloudflareConnections() {
 	const id = useId();
 	const connections = useCloudflareConnections();
 	const rows = connections.data?.connections ?? [];
-	const health = useCloudflareConnectorHealth(rows.length > 0);
-	const connectors = new Map(
-		health.isSuccess ? health.data.connectors.map((connector) => [connector.connectionId, connector] as const) : [],
-	);
-	const missingHealth = health.isPending ? "loading" : health.isError ? "unavailable" : "idle";
 	const deleteConnection = useDeleteCloudflareConnection();
 	const [manual, setManual] = useState<CloudflareConnection | "new" | null>(null);
 	const busy = manual !== null;
@@ -312,17 +302,11 @@ export default function CloudflareConnections() {
 					<T id="cloudflare.no-connections" />
 				</p>
 			)}
-			{rows.length > 0 && (
-				<p className="text-secondary">
-					<T id="cloudflare.connector-health-help" />
-				</p>
-			)}
 			<div className="list-group list-group-flush">
 				{rows.map((connection) => (
 					<ConnectionRow
 						key={connection.id}
 						connection={connection}
-						health={connectors.get(connection.id) ?? missingHealth}
 						busy={busy || deleteConnection.isPending}
 						onReplaceToken={() => setManual(connection)}
 						onDelete={() => remove(connection)}

@@ -165,24 +165,21 @@ async function chooseMode(name: "Temporary link" | "Custom domain") {
 }
 
 const posted = () => fetchMock.mock.calls.filter(([, init]) => init?.method === "POST");
-const acknowledgement = "I understand this will expose the service to the internet.";
 const quickUrl = "https://assigned-by-server.trycloudflare.com";
 
 describe("Cloudflare Tunnel", () => {
-	it("asks for confirmation and shows the server's temporary link and expiry without an account", async () => {
+	it("publishes only on click and shows the server's temporary link and expiry without an account", async () => {
 		settings.accounts = [];
 		const tunnel = renderTunnel();
 		const pane = await chooseMode("Temporary link");
 		expect(screen.getByText("http://app:8080")).toBeVisible();
 		const start = () => pane.getByRole("button", { name: "Start sharing" });
-		expect(start()).toBeDisabled();
-		fireEvent.click(await pane.findByRole("checkbox", { name: acknowledgement }));
+		await waitFor(() => expect(start()).toBeEnabled());
 		fireEvent.change(pane.getByRole("combobox", { name: "Stop sharing after" }), { target: { value: "30" } });
-		expect(pane.getByRole("checkbox", { name: acknowledgement })).not.toBeChecked();
 		expect(pane.getByText(/Anyone with the URL can reach this service/)).toBeVisible();
-		fireEvent.click(start());
+		expect(pane.queryByRole("checkbox")).not.toBeInTheDocument();
+		expect(start()).toHaveAccessibleDescription(/Anyone with the URL can reach this service/);
 		expect(posted()).toHaveLength(0);
-		fireEvent.click(pane.getByRole("checkbox", { name: acknowledgement }));
 		fireEvent.click(start());
 		expect(await pane.findByRole("textbox", { name: "Public URL" })).toHaveValue(quickUrl);
 		expect(pane.getByText(/Scheduled to stop at/)).toBeVisible();
@@ -220,19 +217,15 @@ describe("Cloudflare Tunnel", () => {
 				.getAllByRole("option")
 				.map((option) => option.textContent),
 		).toEqual(["app.example.com", "example.com", "nested.tools.example.com"]);
-		fireEvent.click(pane.getByRole("checkbox", { name: acknowledgement }));
 		fireEvent.change(hostname, { target: { value: "nested.tools.example.com" } });
-		expect(pane.getByRole("checkbox", { name: acknowledgement })).not.toBeChecked();
 		expect(pane.getByText("Matching domain: tools.example.com")).toBeVisible();
 		expect(await pane.findByText(/Publishing nested.tools.example.com makes this service reachable/)).toBeVisible();
-		fireEvent.click(pane.getByRole("checkbox", { name: acknowledgement }));
 		expect(pane.getByRole("button", { name: "Publish domain" })).toBeEnabled();
 		fireEvent.change(select, { target: { value: "external:2" } });
-		expect(pane.getByRole("checkbox", { name: acknowledgement })).not.toBeChecked();
 		expect(pane.getByRole("combobox", { name: "Public hostname" })).toHaveValue("docs.example.org");
-		expect(pane.getByRole("button", { name: "Publish domain" })).toBeDisabled();
+		expect(publish).toBeEnabled();
+		expect(pane.queryByRole("checkbox")).not.toBeInTheDocument();
 		expect(posted()).toHaveLength(0);
-		fireEvent.click(pane.getByRole("checkbox", { name: acknowledgement }));
 		fireEvent.click(pane.getByRole("button", { name: "Publish domain" }));
 		expect(await pane.findByRole("textbox", { name: "Public URL" })).toHaveValue("https://docs.example.org");
 		expect(pane.getByText(/NPM does not run this connector/)).toBeVisible();
@@ -258,8 +251,7 @@ describe("Cloudflare Tunnel", () => {
 		fireEvent.change(select, { target: { value: "managed:1" } });
 		expect(pane.getByRole("combobox", { name: "Public hostname" })).toHaveValue("nested.tools.example.com");
 		expect(pane.getByText("Matching domain: tools.example.com")).toBeVisible();
-		expect(pane.getByRole("button", { name: "Publish domain" })).toBeDisabled();
-		fireEvent.click(await pane.findByRole("checkbox", { name: acknowledgement }));
+		expect(pane.getByRole("button", { name: "Publish domain" })).toBeEnabled();
 		fireEvent.click(pane.getByRole("button", { name: "Publish domain" }));
 
 		expect(await pane.findByRole("textbox", { name: "Configured URL" })).toHaveValue(
@@ -271,7 +263,8 @@ describe("Cloudflare Tunnel", () => {
 		expect(stats.getByText("Connected")).toBeVisible();
 		expect(stats.getByText("SIN, KUL")).toBeVisible();
 		expect(stats.getByText("Origin/proxy errors").closest("dt")?.nextElementSibling).toHaveTextContent(/^0$/);
-		expect(stats.getByText(/shared by all hostnames/)).toBeVisible();
+		expect(stats.queryByText(/shared by all hostnames/)).not.toBeInTheDocument();
+		expect(stats.queryByText(/does not confirm public reachability/)).not.toBeInTheDocument();
 		expect(stats.getByText("Connected since")).toBeVisible();
 		expect(stats.getByText("Last interruption").closest("dt")?.nextElementSibling).toHaveTextContent(
 			"None completed",
@@ -305,7 +298,7 @@ describe("Cloudflare Tunnel", () => {
 	it.each([
 		{ mode: "quick", tab: "Temporary link", button: "Start sharing" },
 		{ mode: "named", tab: "Custom domain", button: "Publish domain" },
-	] as const)("keeps consent checked during $button and clears it after a failure", async ({ mode, tab, button }) => {
+	] as const)("blocks duplicate $button requests and allows retry", async ({ mode, tab, button }) => {
 		let respond!: (response: Response) => void;
 		publishResponse = new Promise<Response>((resolve) => {
 			respond = resolve;
@@ -317,28 +310,30 @@ describe("Cloudflare Tunnel", () => {
 				target: { value: "external:1" },
 			});
 		}
-		const checkbox = () => pane.getByRole("checkbox", { name: acknowledgement });
 		const action = () => pane.getByRole("button", { name: button });
-		fireEvent.click(await pane.findByRole("checkbox", { name: acknowledgement }));
+		await waitFor(() => expect(action()).toBeEnabled());
 		fireEvent.click(action());
 		await waitFor(() => expect(posted()).toHaveLength(1));
-		expect(checkbox()).toBeChecked();
-		expect(checkbox()).toBeDisabled();
-		expect(action()).toBeDisabled();
+		await waitFor(() => expect(action()).toBeDisabled());
 
 		// A background status refresh can see a pending row before the publish request finishes.
 		publications[mode] = { status: "pending", hostname: null, account_id: null, expires_on: null };
 		await act(async () => {
 			await client.refetchQueries({ queryKey: ["cloudflare", "hosts", host.id] });
 		});
-		expect(checkbox()).toBeChecked();
+
+		expect(action()).toBeDisabled();
+		fireEvent.click(action());
+		expect(posted()).toHaveLength(1);
 
 		publications[mode] = null;
 		respond(json({ error: { message: "Publication failed." } }, 502));
-		expect(await pane.findByRole("alert")).toHaveTextContent("Publication failed.");
-		expect(checkbox()).toBeEnabled();
-		expect(checkbox()).not.toBeChecked();
-		expect(action()).toBeDisabled();
+		expect(await pane.findByText("Publication failed.")).toBeVisible();
+		await waitFor(() => expect(action()).toBeEnabled());
+		publishResponse = undefined;
+		fireEvent.click(action());
+		expect(await pane.findByRole("textbox", { name: "Public URL" })).toBeVisible();
+		expect(posted()).toHaveLength(2);
 	});
 
 	it("disables publication for unavailable modes, missing credentials and non-matching accounts", async () => {
@@ -364,8 +359,9 @@ describe("Cloudflare Tunnel", () => {
 	it("reloads state after a failed start and offers cleanup of a row with no hostname", async () => {
 		quickError = true;
 		renderTunnel();
-		fireEvent.click(await screen.findByRole("checkbox", { name: acknowledgement }));
-		fireEvent.click(screen.getByRole("button", { name: "Start sharing" }));
+		const start = screen.getByRole("button", { name: "Start sharing" });
+		await waitFor(() => expect(start).toBeEnabled());
+		fireEvent.click(start);
 		expect(await screen.findByRole("alert")).toHaveTextContent("Tunnel started but could not be registered.");
 		const cleanupButton = await screen.findByRole("button", { name: "Retry cleanup" });
 		await waitFor(() => expect(cleanupButton).toBeEnabled());
@@ -419,8 +415,7 @@ describe("Cloudflare Tunnel", () => {
 		expect(start).toBeDisabled();
 		publicationsError = false;
 		fireEvent.click(screen.getByRole("button", { name: "Retry" }));
-		fireEvent.click(await screen.findByRole("checkbox", { name: acknowledgement }));
-		expect(start).toBeEnabled();
+		await waitFor(() => expect(start).toBeEnabled());
 		const pane = await chooseMode("Custom domain");
 		expect(pane.getByRole("button", { name: "Publish domain" })).toBeDisabled();
 		fireEvent.click(pane.getByRole("button", { name: "Open Cloudflare settings" }));

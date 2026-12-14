@@ -299,9 +299,6 @@
 	"cloudflare.configured-url": {
 		"defaultMessage": "URL đã cấu hình"
 	},
-	"cloudflare.confirm-exposure": {
-		"defaultMessage": "Tôi hiểu rằng dịch vụ sẽ có thể truy cập từ Internet."
-	},
 	"cloudflare.confirm-named": {
 		"defaultMessage": "Công bố {hostname} sẽ cho phép truy cập dịch vụ này từ Internet. Chỉ tiếp tục nếu có thể công khai dịch vụ một cách an toàn."
 	},
@@ -341,9 +338,6 @@
 	"cloudflare.connector-external-stats": {
 		"defaultMessage": "NPM không chạy trình kết nối này, nên không có số liệu ở đây."
 	},
-	"cloudflare.connector-health-help": {
-		"defaultMessage": "Yêu cầu và lỗi được đếm từ khi tiến trình cloudflared hiện tại bắt đầu. Trạng thái trình kết nối không xác nhận rằng dịch vụ có thể được truy cập công khai."
-	},
 	"cloudflare.connector-idle": {
 		"defaultMessage": "Không chạy"
 	},
@@ -370,9 +364,6 @@
 	},
 	"cloudflare.connector-requests": {
 		"defaultMessage": "Yêu cầu"
-	},
-	"cloudflare.connector-shared-stats": {
-		"defaultMessage": "Các tổng số này là số liệu chung của mọi tên máy chủ trên đường hầm được quản lý này."
 	},
 	"cloudflare.connector-status": {
 		"defaultMessage": "Trạng thái trình kết nối"
