@@ -299,9 +299,6 @@
 	"cloudflare.configured-url": {
 		"defaultMessage": "Configured URL"
 	},
-	"cloudflare.confirm-exposure": {
-		"defaultMessage": "I understand this will expose the service to the internet."
-	},
 	"cloudflare.confirm-named": {
 		"defaultMessage": "Publishing {hostname} makes this service reachable from the public internet. Only continue if the service is safe to expose."
 	},
@@ -341,9 +338,6 @@
 	"cloudflare.connector-external-stats": {
 		"defaultMessage": "NPM does not run this connector, so its metrics are unavailable here."
 	},
-	"cloudflare.connector-health-help": {
-		"defaultMessage": "Requests and errors are counted since the current cloudflared process started. Connector status does not confirm public reachability."
-	},
 	"cloudflare.connector-idle": {
 		"defaultMessage": "Not running"
 	},
@@ -370,9 +364,6 @@
 	},
 	"cloudflare.connector-requests": {
 		"defaultMessage": "Requests"
-	},
-	"cloudflare.connector-shared-stats": {
-		"defaultMessage": "These totals are shared by all hostnames on this managed tunnel."
 	},
 	"cloudflare.connector-status": {
 		"defaultMessage": "Connector status"

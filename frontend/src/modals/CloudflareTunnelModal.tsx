@@ -31,45 +31,33 @@ interface PublishActionProps {
 	mode: CloudflareMode;
 	disabled: boolean;
 	busy: boolean;
-	onConfirm: (onSettled: () => void) => void;
+	onPublish: () => void;
 	hostname?: string;
 	children?: ReactNode;
 }
 
-function PublishAction({ mode, disabled, busy, hostname, onConfirm, children }: PublishActionProps) {
+function PublishAction({ mode, disabled, busy, hostname, onPublish, children }: PublishActionProps) {
 	const id = useId();
-	const [confirmed, setConfirmed] = useState(false);
 	return (
 		<>
-			{(!disabled || (busy && confirmed)) && (
-				<div className="alert alert-warning text-break">
-					<div>
-						<p className="mb-2" id={`${id}-notice`}>
-							{mode === "named" ? (
-								<T id="cloudflare.confirm-named" data={{ hostname }} />
-							) : (
-								<T id="cloudflare.confirm-quick" />
-							)}
-						</p>
-						<Form.Check
-							id={id}
-							aria-describedby={`${id}-notice`}
-							label={<T id="cloudflare.confirm-exposure" />}
-							checked={confirmed}
-							disabled={disabled || busy}
-							onChange={(event) => setConfirmed(event.target.checked)}
-						/>
-					</div>
+			{(!disabled || busy) && (
+				<div className="alert alert-warning text-break" id={`${id}-notice`}>
+					{mode === "named" ? (
+						<T id="cloudflare.confirm-named" data={{ hostname }} />
+					) : (
+						<T id="cloudflare.confirm-quick" />
+					)}
 				</div>
 			)}
 			<div className="btn-list">
 				<Button
 					actionType="primary"
-					disabled={disabled || busy || !confirmed}
+					disabled={disabled || busy}
+					aria-describedby={!disabled || busy ? `${id}-notice` : undefined}
 					isLoading={busy}
 					onClick={() => {
-						if (disabled || busy || !confirmed) return;
-						onConfirm(() => setConfirmed(false));
+						if (disabled || busy) return;
+						onPublish();
 					}}
 				>
 					<T id={mode === "named" ? "cloudflare.publish" : "cloudflare.start"} />
@@ -162,19 +150,9 @@ function PublicationDetails({
 						<T id="cloudflare.connector-metrics" />
 					</h4>
 					{managed || mode === "quick" ? (
-						<>
-							<dl className="row mb-0">
-								<ConnectorHealthDetails health={publication.connectorHealth ?? "unavailable"} />
-							</dl>
-							<p className="text-secondary small mb-0">
-								{managed && (
-									<>
-										<T id="cloudflare.connector-shared-stats" />{" "}
-									</>
-								)}
-								<T id="cloudflare.connector-health-help" />
-							</p>
-						</>
+						<dl className="row mb-0">
+							<ConnectorHealthDetails health={publication.connectorHealth ?? "unavailable"} />
+						</dl>
 					) : (
 						<p className="text-secondary small mb-0">
 							<T id="cloudflare.connector-external-stats" />
@@ -373,18 +351,16 @@ function NamedTunnel({
 							</Alert>
 						))}
 					<PublishAction
-						key={`${account?.key}:${selected?.hostname}:${selected?.zone}`}
 						mode="named"
 						hostname={selected?.hostname}
 						disabled={!canPublish}
 						busy={change.isPending}
-						onConfirm={(onSettled) => {
+						onPublish={() => {
 							if (!account || !selected) return;
 							change.mutate(
 								account.source === "managed"
 									? { connectionId: account.id, hostname: selected.hostname }
 									: { accountId: account.id, hostname: selected.hostname },
-								{ onSettled },
 							);
 						}}
 					>
@@ -447,10 +423,9 @@ function QuickTunnel({ hostId, publication, available, canCreate, canDelete }: M
 					</Form.Group>
 					<PublishAction
 						mode="quick"
-						key={duration}
 						disabled={!canCreate || !available}
 						busy={change.isPending}
-						onConfirm={(onSettled) => change.mutate({ duration }, { onSettled })}
+						onPublish={() => change.mutate({ duration })}
 					/>
 				</>
 			)}

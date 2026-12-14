@@ -71,11 +71,9 @@ it("marks only the published proxy host and refreshes the badge after stopping",
 	expect(within(row).queryByText("Cloudflare Tunnel", badge)).not.toBeInTheDocument();
 	fireEvent.click(within(row).getByRole("button", { name: "Cloudflare Tunnel" }));
 	const dialog = within(await screen.findByRole("dialog", { name: "Cloudflare Tunnel" }));
-	const checkbox = await dialog.findByRole("checkbox", {
-		name: "I understand this will expose the service to the internet.",
-	});
-	fireEvent.click(checkbox);
-	fireEvent.click(dialog.getByRole("button", { name: "Start sharing" }));
+	const start = await dialog.findByRole("button", { name: "Start sharing" });
+	await waitFor(() => expect(start).toBeEnabled());
+	fireEvent.click(start);
 	expect(await within(row).findByText("Cloudflare Tunnel", badge)).toBeInTheDocument();
 	expect(within(unpublishedRow).queryByText("Cloudflare Tunnel", badge)).not.toBeInTheDocument();
 	const stop = await dialog.findByRole("button", { name: "Stop sharing" });

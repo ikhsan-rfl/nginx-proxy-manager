@@ -299,9 +299,6 @@
 	"cloudflare.configured-url": {
 		"defaultMessage": "URL configurada"
 	},
-	"cloudflare.confirm-exposure": {
-		"defaultMessage": "Entendo que isso tornará o serviço acessível pela internet."
-	},
 	"cloudflare.confirm-named": {
 		"defaultMessage": "Publicar {hostname} torna este serviço acessível pela internet. Só continue se for seguro expor o serviço."
 	},
@@ -341,9 +338,6 @@
 	"cloudflare.connector-external-stats": {
 		"defaultMessage": "O NPM não executa esse conector, então suas métricas não estão disponíveis aqui."
 	},
-	"cloudflare.connector-health-help": {
-		"defaultMessage": "As solicitações e os erros são contados desde o início do processo atual do cloudflared. O status do conector não confirma que o serviço está acessível publicamente."
-	},
 	"cloudflare.connector-idle": {
 		"defaultMessage": "Não está em execução"
 	},
@@ -370,9 +364,6 @@
 	},
 	"cloudflare.connector-requests": {
 		"defaultMessage": "Solicitações"
-	},
-	"cloudflare.connector-shared-stats": {
-		"defaultMessage": "Esses totais são compartilhados por todos os nomes de host deste túnel gerenciado."
 	},
 	"cloudflare.connector-status": {
 		"defaultMessage": "Status do conector"

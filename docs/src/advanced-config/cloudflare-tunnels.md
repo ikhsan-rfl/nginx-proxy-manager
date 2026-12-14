@@ -87,11 +87,11 @@ an API token. You can remove the old `CLOUDFLARE_OAUTH_*` settings. The `/api/cl
 ### Publish and stop a managed hostname
 
 Open **Proxy Hosts → ⋮ → Cloudflare Tunnel → Custom domain** on an existing Proxy Host. Select the managed connection
-and an exact hostname already configured on that host. Confirm the public exposure and click **Publish**. NPM creates
-one dedicated `npm-…` tunnel per Cloudflare account on this NPM installation, on the first **Publish**, not when you
-add the connection. NPM reuses the tunnel for that account's other publications and waits for its connector to connect
-before writing DNS. It adds the tunnel route and a proxied CNAME without overwriting existing DNS records. A configured
-publication and connected connector do not verify DNS propagation or end-to-end traffic.
+and an exact hostname already configured on that host. Review the exposure warning and click **Publish domain**.
+NPM creates one dedicated `npm-…` tunnel per Cloudflare account on this NPM installation at first publication,
+not when you add the connection. NPM reuses the tunnel for that account's other publications and waits for its
+connector to connect before writing DNS. It adds the tunnel route and a proxied CNAME without overwriting existing
+DNS records. A configured publication and connected connector do not verify DNS propagation or end-to-end traffic.
 
 Leave the tunnel's ingress to NPM. Do not edit it in Cloudflare or let Terraform or another NPM instance manage it;
 Cloudflare updates ingress as a whole. NPM removes only the routes and DNS records it owns. Connect only Cloudflare
@@ -103,12 +103,11 @@ if needed, then use **Retry cleanup**. Stopping the last publication stops the m
 have been cleaned up, disconnecting the account removes the empty, NPM-owned tunnel.
 
 NPM restores connectors for active managed publications on restart using their separate tunnel credentials.
-**Settings → Cloudflare → Managed connections** shows the edge locations reported by the local connector, its active edge links,
-and requests and proxy errors since the connector process started. These stats apply to the whole managed connector,
-not to one hostname, and do not verify public DNS or application reachability. Metrics stay on loopback; NPM does not
-expose the raw metrics endpoint to clients. The **Cloudflare Tunnel** dialog on each Proxy Host also shows the
-local connector's stats for an active managed or Quick Tunnel. Managed totals are shared across the hostnames on
-that tunnel. Stats are unavailable for external profiles, whose connectors NPM does not run.
+The **Cloudflare Tunnel** dialog on each Proxy Host shows the edge locations, active edge connections, and request
+and proxy error counts for an active managed or Quick Tunnel. Counts are measured since the connector process started.
+Managed stats apply to the whole tunnel, not to one hostname, and do not verify public DNS or application reachability.
+Metrics stay on loopback; NPM does not expose the raw metrics endpoint to clients. Stats are unavailable for external
+profiles, whose connectors NPM does not run.
 
 Managed connector stats include when the current uninterrupted connection began, how long the last completed outage
 lasted, and how many times the watchdog restarted the connector. These values are shared across the managed tunnel,
@@ -151,8 +150,8 @@ profiles do not need to be converted to managed connections.
    variable name, and the domain names and [Zone IDs](https://developers.cloudflare.com/fundamentals/account/find-account-and-zone-ids/#copy-your-zone-id)
    you want to use. Add separate profiles for other accounts or dedicated tunnels.
 5. Open **Proxy Hosts → ⋮ → Cloudflare Tunnel → Custom domain**. Select the external profile, choose an exact hostname
-   already on that Proxy Host, confirm its exposure, and click **Publish**. NPM creates a tunnel route and a proxied
-   CNAME. It refuses to overwrite any existing DNS record at that hostname.
+   already on that Proxy Host, review the exposure warning, and click **Publish domain**. NPM creates a tunnel route
+   and a proxied CNAME. It refuses to overwrite any existing DNS record at that hostname.
 
 Leave ingress management to NPM; do not edit the routes in Cloudflare or write to the tunnel from Terraform or another
 NPM instance. NPM removes only its own routes and DNS records. The local route closes before remote cleanup. If needed,

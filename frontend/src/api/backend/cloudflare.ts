@@ -63,10 +63,6 @@ export interface CloudflareConnectorSnapshot {
 	recovery?: CloudflareConnectorRecovery;
 }
 
-export interface CloudflareConnectorHealth extends CloudflareConnectorSnapshot {
-	connectionId: number;
-}
-
 export interface CloudflarePublication {
 	hostname: string | null;
 	accountId: number | null;
@@ -111,10 +107,6 @@ export async function deleteCloudflareAccount(id: number): Promise<void> {
 
 export async function getCloudflareConnections(): Promise<CloudflareConnections> {
 	return api.get({ url: connectionsUrl });
-}
-
-export async function getCloudflareConnectorHealth(): Promise<{ connectors: CloudflareConnectorHealth[] }> {
-	return api.get({ url: "/cloudflare/connector-health" });
 }
 
 export async function createCloudflareConnection({
