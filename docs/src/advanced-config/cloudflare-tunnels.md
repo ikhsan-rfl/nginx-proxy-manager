@@ -59,7 +59,7 @@ which requires **2025.4.0 or later**. No separate connector service, Docker sock
    and [create one scoped API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/)
    per account. Grant **Account → Cloudflare Tunnel → Edit** for that account and **Zone → Zone → Read** plus
    **Zone → DNS → Edit** for only the zones you intend to publish from.
-2. Open NPM over HTTPS (or directly on localhost). In **Settings → Cloudflare → Manual connection**, enter an
+2. Open NPM over HTTPS (or directly on localhost). In **Settings → Cloudflare → Add account**, enter an
    **Account name** (a local label), your **Cloudflare account ID**, and the **Cloudflare API token**. NPM stores the
    token encrypted and does not show it again. No token environment variable, tunnel ID, or zone ID is required.
 
@@ -67,7 +67,7 @@ NPM checks the token can access the account and discovers its active DNS zones. 
 zone is active and included in the token's scope, then refresh the domains in NPM. A listed zone does not prove the
 token can write DNS or manage the tunnel.
 
-To rotate a token, select **Replace API token** on the manual connection. NPM checks the new token before saving it
+To rotate a token, select **Replace API token** for that account. NPM checks the new token before saving it
 and keeps the existing tunnel and publications. Grant the new token access to any zones you already publish from so
 NPM can still manage their DNS records. If you no longer need the old token, revoke it in Cloudflare after verifying the
 replacement.

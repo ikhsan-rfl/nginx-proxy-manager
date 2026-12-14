@@ -308,9 +308,6 @@
 	"cloudflare.confirm-quick": {
 		"defaultMessage": "Ao iniciar o compartilhamento, será criada uma URL pública. Qualquer pessoa com a URL pode acessar o serviço. Só continue se for seguro expô-lo."
 	},
-	"cloudflare.connect-account": {
-		"defaultMessage": "Conectar conta"
-	},
 	"cloudflare.connection-credentials-unavailable": {
 		"defaultMessage": "As credenciais da Cloudflare não estão configuradas para esta conexão."
 	},
@@ -409,9 +406,6 @@
 	},
 	"cloudflare.managed-unavailable": {
 		"defaultMessage": "Os túneis gerenciados não estão disponíveis. Verifique se CLOUDFLARED_PATH aponta para um binário executável do cloudflared e se a porta de administração do NPM não é 9180."
-	},
-	"cloudflare.manual-connection": {
-		"defaultMessage": "Conexão manual"
 	},
 	"cloudflare.manual-connection-help": {
 		"defaultMessage": "O NPM descobre os domínios que este token pode acessar. Conectar uma conta não publica um nome de host."

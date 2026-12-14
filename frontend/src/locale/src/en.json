@@ -308,9 +308,6 @@
 	"cloudflare.confirm-quick": {
 		"defaultMessage": "Starting sharing creates a public URL. Anyone with the URL can reach this service. Only continue if the service is safe to expose."
 	},
-	"cloudflare.connect-account": {
-		"defaultMessage": "Connect account"
-	},
 	"cloudflare.connection-credentials-unavailable": {
 		"defaultMessage": "Cloudflare credentials are not configured for this connection."
 	},
@@ -409,9 +406,6 @@
 	},
 	"cloudflare.managed-unavailable": {
 		"defaultMessage": "Managed tunnels are unavailable. Check that CLOUDFLARED_PATH points to an executable cloudflared binary and that the NPM admin port is not 9180."
-	},
-	"cloudflare.manual-connection": {
-		"defaultMessage": "Manual connection"
 	},
 	"cloudflare.manual-connection-help": {
 		"defaultMessage": "NPM discovers the domains this token can access. Connecting an account does not publish a hostname."

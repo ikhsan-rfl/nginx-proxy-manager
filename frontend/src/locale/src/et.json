@@ -308,9 +308,6 @@
 	"cloudflare.confirm-quick": {
 		"defaultMessage": "Jagamise alustamisel luuakse avalik URL. Teenust saab kasutada igaüks, kellel on see link. Jätka ainult siis, kui teenuse avalikustamine on ohutu."
 	},
-	"cloudflare.connect-account": {
-		"defaultMessage": "Ühenda konto"
-	},
 	"cloudflare.connection-credentials-unavailable": {
 		"defaultMessage": "Selle ühenduse Cloudflare’i pääsuandmed ei ole seadistatud."
 	},
@@ -409,9 +406,6 @@
 	},
 	"cloudflare.managed-unavailable": {
 		"defaultMessage": "Hallatavad tunnelid pole saadaval. Kontrolli, et CLOUDFLARED_PATH viitab käivitatavale cloudflaredi failile ja NPM-i haldusport ei ole 9180."
-	},
-	"cloudflare.manual-connection": {
-		"defaultMessage": "Käsitsi ühendamine"
 	},
 	"cloudflare.manual-connection-help": {
 		"defaultMessage": "NPM tuvastab domeenid, millele see pääsuluba ligi pääseb. Konto ühendamine ei avalda hostinime."

@@ -308,9 +308,6 @@
 	"cloudflare.confirm-quick": {
 		"defaultMessage": "Bắt đầu chia sẻ sẽ tạo một URL công khai. Bất kỳ ai có URL đều có thể truy cập dịch vụ. Chỉ tiếp tục nếu có thể công khai dịch vụ một cách an toàn."
 	},
-	"cloudflare.connect-account": {
-		"defaultMessage": "Kết nối tài khoản"
-	},
 	"cloudflare.connection-credentials-unavailable": {
 		"defaultMessage": "Thông tin xác thực Cloudflare cho kết nối này chưa được cấu hình."
 	},
@@ -409,9 +406,6 @@
 	},
 	"cloudflare.managed-unavailable": {
 		"defaultMessage": "Đường hầm được quản lý không khả dụng. Hãy kiểm tra xem CLOUDFLARED_PATH có trỏ đến tệp cloudflared có thể chạy được và cổng quản trị NPM có khác 9180 không."
-	},
-	"cloudflare.manual-connection": {
-		"defaultMessage": "Kết nối thủ công"
 	},
 	"cloudflare.manual-connection-help": {
 		"defaultMessage": "NPM tìm các miền mà mã thông báo này có thể truy cập. Việc kết nối tài khoản không công khai tên máy chủ."
