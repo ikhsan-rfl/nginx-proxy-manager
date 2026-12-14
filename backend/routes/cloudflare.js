@@ -67,6 +67,7 @@ router.delete("/accounts/:accountID", async (req, res) => {
 	await cloudflare.deleteAccount(id(req.params.accountID));
 	res.send({});
 });
+router.get("/hosts", async (_, res) => res.send(await cloudflare.publishedHosts()));
 router.get("/hosts/:hostID", async (req, res) => res.send(await cloudflare.publications(id(req.params.hostID))));
 router.post("/hosts/:hostID/named", async (req, res) =>
 	res

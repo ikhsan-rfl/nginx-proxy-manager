@@ -320,18 +320,6 @@
 	"cloudflare.connections-load-failed": {
 		"defaultMessage": "Could not load managed Cloudflare connections."
 	},
-	"cloudflare.connector-connected": {
-		"defaultMessage": "Connector connected."
-	},
-	"cloudflare.connector-connecting": {
-		"defaultMessage": "Connector is connecting."
-	},
-	"cloudflare.connector-offline": {
-		"defaultMessage": "Connector is offline."
-	},
-	"cloudflare.connector-status-help": {
-		"defaultMessage": "Connector status does not confirm that the hostname resolves or that the service is reachable."
-	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Remove Cloudflare account"
 	},

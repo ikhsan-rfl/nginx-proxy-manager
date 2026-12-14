@@ -320,18 +320,6 @@
 	"cloudflare.connections-load-failed": {
 		"defaultMessage": "Não foi possível carregar as conexões gerenciadas da Cloudflare."
 	},
-	"cloudflare.connector-connected": {
-		"defaultMessage": "O conector está conectado."
-	},
-	"cloudflare.connector-connecting": {
-		"defaultMessage": "O conector está se conectando."
-	},
-	"cloudflare.connector-offline": {
-		"defaultMessage": "O conector está offline."
-	},
-	"cloudflare.connector-status-help": {
-		"defaultMessage": "O status do conector não confirma se o nome do host é resolvido ou se o serviço está acessível."
-	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Remover conta da Cloudflare"
 	},

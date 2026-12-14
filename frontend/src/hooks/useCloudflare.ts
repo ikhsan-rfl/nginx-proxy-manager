@@ -13,6 +13,7 @@ import {
 	getCloudflareAccounts,
 	getCloudflareConnections,
 	getCloudflarePublications,
+	getCloudflarePublishedHosts,
 	refreshCloudflareConnection,
 	saveCloudflareAccount,
 	setCloudflarePublication,
@@ -24,7 +25,8 @@ export const cloudflareTokenPrefix = "CLOUDFLARE_API_TOKEN_";
 export const cloudflareAccountIdPattern = /^[a-f0-9]{32}$/i;
 const accountsKey = ["cloudflare", "accounts"] as const;
 const connectionsKey = ["cloudflare", "connections"] as const;
-const hostKey = (id: number) => ["cloudflare", "hosts", id] as const;
+const publishedHostsKey = ["cloudflare", "hosts"] as const;
+const hostKey = (id: number) => [...publishedHostsKey, id] as const;
 
 export function useCloudflareAccounts() {
 	return useQuery({ queryKey: accountsKey, queryFn: getCloudflareAccounts, retry: false });
@@ -109,6 +111,16 @@ export function useDeleteCloudflareConnection() {
 	});
 }
 
+export function useCloudflarePublishedHosts(enabled: boolean) {
+	return useQuery({
+		queryKey: publishedHostsKey,
+		queryFn: getCloudflarePublishedHosts,
+		enabled,
+		retry: false,
+		refetchInterval: ({ state: { data } }) => (data?.hostIds.length ? 15_000 : false),
+	});
+}
+
 export function useCloudflarePublications(hostId: number) {
 	return useQuery({
 		queryKey: hostKey(hostId),
@@ -142,7 +154,10 @@ export function useSetCloudflarePublication<Mode extends CloudflareMode>(hostId:
 			);
 		},
 		// A failed request may have left a row that needs cleanup.
-		onSettled: () => client.invalidateQueries({ queryKey }),
+		onSettled: () => {
+			void client.invalidateQueries({ queryKey: publishedHostsKey, exact: true });
+			return client.invalidateQueries({ queryKey });
+		},
 	});
 }
 

@@ -1,0 +1,30 @@
+{
+	"get": {
+		"operationId": "listCloudflarePublishedHosts",
+		"summary": "List Proxy Host IDs with an active Cloudflare publication",
+		"tags": ["cloudflare"],
+		"security": [{ "bearerAuth": ["admin"] }],
+		"responses": {
+			"200": {
+				"description": "Published Proxy Host IDs, without public URLs or credentials",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"properties": {
+								"host_ids": {
+									"type": "array",
+									"items": { "type": "integer", "minimum": 1 },
+									"uniqueItems": true
+								}
+							},
+							"required": ["host_ids"],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"403": { "description": "Administrator required" }
+		}
+	}
+}
