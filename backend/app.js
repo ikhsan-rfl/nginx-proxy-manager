@@ -2,6 +2,7 @@ import bodyParser from "body-parser";
 import compression from "compression";
 import express from "express";
 import fileUpload from "express-fileupload";
+import { getCloudflareErrorDebug } from "./lib/cloudflare.js";
 import { isDebugMode } from "./lib/config.js";
 import cors from "./lib/express/cors.js";
 import jwt from "./lib/express/jwt.js";
@@ -84,6 +85,11 @@ app.use((err, req, res, _) => {
 
 	// Not every error is worth logging - but this is good for now until it gets annoying.
 	if (cloudflareRequest) {
+		const cloudflareDebug = getCloudflareErrorDebug(err);
+		if (cloudflareDebug) {
+			payload.debug = { cloudflare: cloudflareDebug };
+			logger.info("Cloudflare API debug:", JSON.stringify(cloudflareDebug));
+		}
 		if (!err.public && (err.status ?? 500) >= 500) logger.warn("Cloudflare request failed.");
 	} else if (err.stack) {
 		debug(logger, err.stack);
