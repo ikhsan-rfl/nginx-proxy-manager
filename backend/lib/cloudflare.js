@@ -291,7 +291,7 @@ function managedConfig({ result, status }, accountId, tunnelId, allowUnconfigure
 	const accountMatches = result?.account_id === undefined || result.account_id === accountId;
 	const tunnelMatches = result?.tunnel_id === undefined || result.tunnel_id === tunnelId;
 	const source = result?.source;
-	// Cloudflare can return a null config instead of a 404 on first publish. The request URL
+	// Cloudflare can return a null config instead of a 404 for an unconfigured tunnel. The request URL
 	// identifies the account and tunnel even if Cloudflare does not echo their IDs.
 	if (
 		allowUnconfigured &&
@@ -607,8 +607,9 @@ function cloudflareManagement(token, fetchImpl = fetch) {
 		async assertEmptyTunnel(accountId, tunnelId) {
 			const path = tunnelPath(accountId, tunnelId);
 			const configuration = await request(`${path}/configurations`, { allowMissing: true });
-			if (configuration === null) {
-				// A newly created tunnel can have no remote configuration. Don't treat a local tunnel as empty.
+			const settings = configuration && managedConfig(configuration, accountId, tunnelId, true);
+			if (!settings || configuration.result?.config === null) {
+				// Confirm the tunnel is remotely managed even when it has no configuration.
 				const tunnel = await request(path, { allowMissing: true });
 				if (tunnel === null) return;
 				const { result } = tunnel;
@@ -618,7 +619,7 @@ function cloudflareManagement(token, fetchImpl = fetch) {
 				if (result.deleted_at != null || isRemotelyManaged(result)) return;
 				throw new errs.ValidationError("NPM will not delete a locally managed Cloudflare tunnel.");
 			}
-			const { config, ingress } = managedConfig(configuration, accountId, tunnelId);
+			const { config, ingress } = settings;
 			const emptyIngress = ingress.length === 0 || (ingress.length === 1 && isBareFallback(ingress[0]));
 			if (!emptyIngress || !hasNoCustomSettings(config)) {
 				throw new errs.ValidationError(

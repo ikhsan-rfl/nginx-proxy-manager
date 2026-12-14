@@ -219,21 +219,22 @@ test("managed publication distinguishes absent configurations from malformed res
 		Response.json({ success: true, result: remoteConfig(null) }, { status: 201 }),
 	];
 	for (const invalid of invalidResponses) {
-		const { client, calls } = api([[], invalid], true);
+		const deletionResponse = invalid instanceof Response ? invalid.clone() : invalid;
+		const { client, management, calls } = api([[], invalid, deletionResponse], true);
 		await assert.rejects(client.prepare(row, []), /unexpected tunnel configuration/);
+		await assert.rejects(
+			management.assertEmptyTunnel(profile.account_id, profile.tunnel_id),
+			/unexpected tunnel configuration/,
+		);
 		assert(calls.every(({ method }) => method === "GET"));
 	}
 });
 
-test("null config remains an error after first publish and during cleanup", async () => {
+test("null config remains an error when the tunnel has existing publications", async () => {
 	const empty = { source: "cloudflare", config: null };
-	const { client, management, calls } = api([[], empty, empty, empty], true);
+	const { client, calls } = api([[], empty, empty], true);
 	await assert.rejects(client.prepare(row, [row]), /unexpected tunnel configuration/);
 	await assert.rejects(client.unpublish(row), /unexpected tunnel configuration/);
-	await assert.rejects(
-		management.assertEmptyTunnel(profile.account_id, profile.tunnel_id),
-		/unexpected tunnel configuration/,
-	);
 	assert(calls.every(({ method }) => method === "GET"));
 });
 
@@ -349,6 +350,37 @@ test("managed deletion only accepts empty configurations, including inert Cloudf
 	const missing = new Response(null, { status: 404 });
 	const { management: local } = api([missing, { id: tunnelId, config_src: "local" }], true);
 	await assert.rejects(local.assertEmptyTunnel(accountId, tunnelId), /locally managed/);
+});
+
+test("managed deletion verifies tunnel metadata before accepting a null config", async () => {
+	const { account_id: accountId, tunnel_id: tunnelId } = profile;
+	const tunnel = { id: tunnelId, account_tag: accountId, config_src: "cloudflare" };
+	const empty = { source: "cloudflare", config: null };
+	const path = `/client/v4/accounts/${accountId}/cfd_tunnel/${tunnelId}`;
+	for (const config of [remoteConfig(null), empty]) {
+		const { management, calls } = api([config, tunnel, new Response(null, { status: 204 })], true);
+		await management.assertEmptyTunnel(accountId, tunnelId);
+		await management.deleteTunnel(accountId, tunnelId);
+		assert.deepEqual(
+			calls.map(({ method, url }) => [method, new URL(url).pathname]),
+			[
+				["GET", `${path}/configurations`],
+				["GET", path],
+				["DELETE", path],
+			],
+		);
+	}
+	for (const [metadata, error] of [
+		[{ ...tunnel, config_src: "local" }, /locally managed/],
+		[{ ...tunnel, id: row.id }, /unexpected tunnel/],
+		[{ ...tunnel, account_tag: "e".repeat(32) }, /unexpected tunnel/],
+		[{ ...tunnel, tun_type: "warp_connector" }, /unexpected tunnel/],
+	]) {
+		const { management, calls } = api([empty, metadata], true);
+		await assert.rejects(management.assertEmptyTunnel(accountId, tunnelId), error);
+		assert.equal(calls.length, 2);
+		assert(calls.every(({ method }) => method === "GET"));
+	}
 });
 
 test("managed zone discovery paginates and checks the active zone's account", async () => {
