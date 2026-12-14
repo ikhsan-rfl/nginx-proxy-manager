@@ -182,16 +182,25 @@ test("managed publication refuses foreign settings even when the existing ingres
 	}
 });
 
-test("first managed publish accepts a confirmed null config and writes the route and 404 fallback", async () => {
-	const { client, calls } = api([[], remoteConfig(null), {}, {}], true);
-	const previous = await client.prepare(row, []);
-	assert.deepEqual(previous, { config: {}, ingress: [] });
-	await client.publish(row, configRoute.service, previous);
-	assert.equal(calls[2].method, "PUT");
-	assert.deepEqual(calls[2].body, { config: { ingress: [configRoute, fallback] } });
-	assert.equal(calls[3].method, "POST");
-	assert.equal(calls[3].body.content, record.content);
-	assert.equal(calls[3].body.comment, record.comment);
+test("first managed publish accepts a null config with matching or omitted response IDs", async () => {
+	const empty = remoteConfig(null);
+	for (const config of [
+		empty,
+		{ ...empty, account_id: undefined },
+		{ ...empty, tunnel_id: undefined },
+		{ source: "cloudflare", config: null },
+	]) {
+		const { client, calls } = api([[], config, {}, {}], true);
+		const previous = await client.prepare(row, []);
+		assert.deepEqual(previous, { config: {}, ingress: [] });
+		await client.publish(row, configRoute.service, previous);
+		assert.equal(calls[2].method, "PUT");
+		assert.equal(calls[2].url, calls[1].url);
+		assert.deepEqual(calls[2].body, { config: { ingress: [configRoute, fallback] } });
+		assert.equal(calls[3].method, "POST");
+		assert.equal(calls[3].body.content, record.content);
+		assert.equal(calls[3].body.comment, record.comment);
+	}
 });
 
 test("managed publication distinguishes absent configurations from malformed responses", async () => {
@@ -203,10 +212,10 @@ test("managed publication distinguishes absent configurations from malformed res
 		{ ...remoteConfig({}), source: "local" },
 		{ ...remoteConfig(null), source: "local" },
 		{ ...remoteConfig(null), source: undefined },
-		{ ...remoteConfig(null), account_id: undefined },
-		{ ...remoteConfig(null), account_id: "e".repeat(32) },
-		{ ...remoteConfig(null), tunnel_id: undefined },
-		{ ...remoteConfig(null), tunnel_id: row.id },
+		{ ...remoteConfig(null), account_id: null },
+		{ ...remoteConfig(null), tunnel_id: null },
+		{ ...remoteConfig(null), account_id: "e".repeat(32), tunnel_id: undefined },
+		{ ...remoteConfig(null), account_id: undefined, tunnel_id: row.id },
 		Response.json({ success: true, result: remoteConfig(null) }, { status: 201 }),
 	];
 	for (const invalid of invalidResponses) {
@@ -217,7 +226,7 @@ test("managed publication distinguishes absent configurations from malformed res
 });
 
 test("null config remains an error after first publish and during cleanup", async () => {
-	const empty = remoteConfig(null);
+	const empty = { source: "cloudflare", config: null };
 	const { client, management, calls } = api([[], empty, empty, empty], true);
 	await assert.rejects(client.prepare(row, [row]), /unexpected tunnel configuration/);
 	await assert.rejects(client.unpublish(row), /unexpected tunnel configuration/);

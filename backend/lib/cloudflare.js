@@ -288,20 +288,21 @@ function unexpectedConfiguration(status, config, details = {}) {
 
 function managedConfig({ result, status }, accountId, tunnelId, allowUnconfigured = false) {
 	const config = result?.config;
-	// Cloudflare can return a null config on the first publish instead of a 404.
+	const accountMatches = result?.account_id === undefined || result.account_id === accountId;
+	const tunnelMatches = result?.tunnel_id === undefined || result.tunnel_id === tunnelId;
+	const source = result?.source;
+	// Cloudflare can return a null config instead of a 404 on first publish. The request URL
+	// identifies the account and tunnel even if Cloudflare does not echo their IDs.
 	if (
 		allowUnconfigured &&
 		status === 200 &&
 		config === null &&
-		result.source === "cloudflare" &&
-		result.account_id === accountId &&
-		result.tunnel_id === tunnelId
+		source === "cloudflare" &&
+		accountMatches &&
+		tunnelMatches
 	) {
 		return { config: {}, ingress: [] };
 	}
-	const accountMatches = result?.account_id === undefined || result.account_id === accountId;
-	const tunnelMatches = result?.tunnel_id === undefined || result.tunnel_id === tunnelId;
-	const source = result?.source;
 	if (
 		!isRecord(config) ||
 		!accountMatches ||
