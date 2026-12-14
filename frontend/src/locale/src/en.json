@@ -311,9 +311,6 @@
 	"cloudflare.connect-account": {
 		"defaultMessage": "Connect account"
 	},
-	"cloudflare.connect-to-cloudflare": {
-		"defaultMessage": "Connect to Cloudflare"
-	},
 	"cloudflare.connection-credentials-unavailable": {
 		"defaultMessage": "Cloudflare credentials are not configured for this connection."
 	},
@@ -407,6 +404,9 @@
 	"cloudflare.invalid-zone-id": {
 		"defaultMessage": "Enter a zone ID with 32 hexadecimal characters for {domain}."
 	},
+	"cloudflare.legacy-oauth-token": {
+		"defaultMessage": "OAuth sign-in is no longer supported. Replace the API token to manage this connection."
+	},
 	"cloudflare.managed-unavailable": {
 		"defaultMessage": "Publishing through managed tunnels is unavailable on this server. Check that named tunnels are enabled and cloudflared is installed."
 	},
@@ -448,30 +448,6 @@
 	},
 	"cloudflare.oauth": {
 		"defaultMessage": "OAuth connection"
-	},
-	"cloudflare.oauth-account-option": {
-		"defaultMessage": "{name} (account ID: {accountId})"
-	},
-	"cloudflare.oauth-complete-failed": {
-		"defaultMessage": "Could not complete Cloudflare authorization. Start again and check the account and OAuth scopes."
-	},
-	"cloudflare.oauth-no-accounts": {
-		"defaultMessage": "No eligible Cloudflare accounts were found. Check the account and OAuth scopes."
-	},
-	"cloudflare.oauth-origin": {
-		"defaultMessage": "Open Nginx Proxy Manager using the same address as the configured Cloudflare OAuth callback, then try again."
-	},
-	"cloudflare.oauth-restart": {
-		"defaultMessage": "Close this dialog and connect to Cloudflare again to retry."
-	},
-	"cloudflare.oauth-selection-help": {
-		"defaultMessage": "Choose the Cloudflare account and review its available DNS zones. Connecting does not publish a domain."
-	},
-	"cloudflare.oauth-start-failed": {
-		"defaultMessage": "Could not start Cloudflare authorization. Check the server’s OAuth configuration and try again."
-	},
-	"cloudflare.oauth-unavailable": {
-		"defaultMessage": "OAuth is not configured on this server. You can still connect manually by entering a Cloudflare API token."
 	},
 	"cloudflare.open-settings": {
 		"defaultMessage": "Open Cloudflare settings"

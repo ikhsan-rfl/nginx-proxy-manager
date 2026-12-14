@@ -311,9 +311,6 @@
 	"cloudflare.connect-account": {
 		"defaultMessage": "Conectar conta"
 	},
-	"cloudflare.connect-to-cloudflare": {
-		"defaultMessage": "Conectar à Cloudflare"
-	},
 	"cloudflare.connection-credentials-unavailable": {
 		"defaultMessage": "As credenciais da Cloudflare não estão configuradas para esta conexão."
 	},
@@ -407,6 +404,9 @@
 	"cloudflare.invalid-zone-id": {
 		"defaultMessage": "Informe um ID de zona com 32 caracteres hexadecimais para {domain}."
 	},
+	"cloudflare.legacy-oauth-token": {
+		"defaultMessage": "O login por OAuth não é mais compatível. Substitua o token de API para gerenciar esta conexão."
+	},
 	"cloudflare.managed-unavailable": {
 		"defaultMessage": "Este servidor não pode publicar por túneis gerenciados. Verifique se os túneis nomeados estão habilitados e se o cloudflared está instalado."
 	},
@@ -448,30 +448,6 @@
 	},
 	"cloudflare.oauth": {
 		"defaultMessage": "Conexão OAuth"
-	},
-	"cloudflare.oauth-account-option": {
-		"defaultMessage": "{name} (ID da conta: {accountId})"
-	},
-	"cloudflare.oauth-complete-failed": {
-		"defaultMessage": "Não foi possível concluir a autorização da Cloudflare. Comece de novo e verifique a conta e os escopos OAuth."
-	},
-	"cloudflare.oauth-no-accounts": {
-		"defaultMessage": "Nenhuma conta elegível da Cloudflare foi encontrada. Verifique a conta e os escopos OAuth."
-	},
-	"cloudflare.oauth-origin": {
-		"defaultMessage": "Abra o Nginx Proxy Manager no mesmo endereço do retorno OAuth configurado para a Cloudflare e tente de novo."
-	},
-	"cloudflare.oauth-restart": {
-		"defaultMessage": "Feche esta janela e conecte-se à Cloudflare novamente para tentar de novo."
-	},
-	"cloudflare.oauth-selection-help": {
-		"defaultMessage": "Escolha a conta da Cloudflare e confira as zonas DNS disponíveis. Conectar não publica nenhum domínio."
-	},
-	"cloudflare.oauth-start-failed": {
-		"defaultMessage": "Não foi possível iniciar a autorização da Cloudflare. Verifique a configuração OAuth do servidor e tente de novo."
-	},
-	"cloudflare.oauth-unavailable": {
-		"defaultMessage": "O OAuth não está configurado neste servidor. Você ainda pode conectar manualmente informando um token de API da Cloudflare."
 	},
 	"cloudflare.open-settings": {
 		"defaultMessage": "Abrir configurações da Cloudflare"

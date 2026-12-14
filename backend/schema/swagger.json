@@ -26,7 +26,7 @@
 		},
 		{
 			"name": "cloudflare",
-			"description": "Cloudflare Tunnel management (administrator-only except for the OAuth callback)"
+			"description": "Cloudflare Tunnel management (administrator-only)"
 		},
 		{
 			"name": "logs",
@@ -115,18 +115,6 @@
 		},
 		"/cloudflare/hosts/{hostID}/quick": {
 			"$ref": "./paths/cloudflare/quick.json"
-		},
-		"/cloudflare/oauth/callback": {
-			"$ref": "./paths/cloudflare/oauth-callback.json"
-		},
-		"/cloudflare/oauth/complete": {
-			"$ref": "./paths/cloudflare/oauth-complete.json"
-		},
-		"/cloudflare/oauth/connect": {
-			"$ref": "./paths/cloudflare/oauth-connect.json"
-		},
-		"/cloudflare/oauth/start": {
-			"$ref": "./paths/cloudflare/oauth-start.json"
 		},
 		"/logs/sources": {
 			"get": {

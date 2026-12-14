@@ -8,7 +8,6 @@ import {
 	type CloudflarePublicationInput,
 	type CloudflarePublications,
 	type CloudflareSettings,
-	connectCloudflareOAuth,
 	deleteCloudflareAccount,
 	deleteCloudflareConnection,
 	getCloudflareAccounts,
@@ -92,10 +91,6 @@ export function useUpdateCloudflareConnectionCache() {
 
 export function useRefreshCloudflareConnection() {
 	return useUpdateCloudflareConnection(refreshCloudflareConnection);
-}
-
-export function useConnectCloudflareOAuth() {
-	return useUpdateCloudflareConnection(connectCloudflareOAuth);
 }
 
 export function useDeleteCloudflareConnection() {

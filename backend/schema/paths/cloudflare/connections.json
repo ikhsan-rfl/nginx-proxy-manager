@@ -28,15 +28,11 @@
 								},
 								"managed_available": {
 									"type": "boolean"
-								},
-								"oauth_available": {
-									"type": "boolean"
 								}
 							},
 							"required": [
 								"connections",
-								"managed_available",
-								"oauth_available"
+								"managed_available"
 							],
 							"additionalProperties": false
 						}

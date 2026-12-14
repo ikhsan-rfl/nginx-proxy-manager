@@ -14,16 +14,8 @@ services:
       DB_SQLITE_FILE: /data/database.sqlite
       CLOUDFLARED_AUTO_UPDATE: "true"
       CLOUDFLARED_PATH: /data/cloudflared/cloudflared
-      # Optional managed tunnels and Cloudflare OAuth. Leave commented unless configured.
+      # Optional managed named tunnels. Connect with an API token in Settings → Cloudflare.
       # CLOUDFLARE_NAMED_TUNNELS: "true"
-      # CLOUDFLARE_OAUTH_CLIENT_ID: "your-client-id"
-      # CLOUDFLARE_OAUTH_CLIENT_SECRET: "${CLOUDFLARE_OAUTH_CLIENT_SECRET}" # client_secret_basic only
-      # CLOUDFLARE_OAUTH_REDIRECT_URI: "https://npm-admin.example.com/api/cloudflare/oauth/callback"
-      # For local or trusted private access only; leave unset to require HTTPS.
-      # CLOUDFLARE_OAUTH_ALLOW_HTTP: "true"
-      # Allow DNS Read and Edit, Zone Read, and Cloudflare One Connectors Read and Edit in the client.
-      # NPM uses these scopes automatically. Set this only to override the defaults:
-      # CLOUDFLARE_OAUTH_SCOPES: "dns.read dns.write zone.read teams-connectors.write teams-connectors.read"
     volumes:
       - npm-data:/data
       - npm-certs:/etc/letsencrypt
