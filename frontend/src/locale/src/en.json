@@ -408,7 +408,7 @@
 		"defaultMessage": "OAuth sign-in is no longer supported. Replace the API token to manage this connection."
 	},
 	"cloudflare.managed-unavailable": {
-		"defaultMessage": "Publishing through managed tunnels is unavailable on this server. Check that named tunnels are enabled and cloudflared is installed."
+		"defaultMessage": "Managed tunnels are unavailable. Check that CLOUDFLARED_PATH points to an executable cloudflared binary and that the NPM admin port is not 9180."
 	},
 	"cloudflare.manual-connection": {
 		"defaultMessage": "Manual connection"
@@ -429,7 +429,7 @@
 		"defaultMessage": "Publish one of this proxy host’s hostnames through a managed Cloudflare connection or an existing tunnel."
 	},
 	"cloudflare.named-unavailable": {
-		"defaultMessage": "Named tunnels are not available on this server. Check the server configuration."
+		"defaultMessage": "Port 9180 is reserved for Cloudflare tunnels. Set NPM_ADMIN_PORT to a different port."
 	},
 	"cloudflare.no-accounts": {
 		"defaultMessage": "No accounts yet. Connect a Cloudflare account or add an external profile in Settings."

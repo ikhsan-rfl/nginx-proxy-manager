@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { aliasFor, cloudflareClient, cloudflareManagement, findZone, normalizeHostname } from "../lib/cloudflare.js";
+import { tunnelOrigin } from "../lib/cloudflare-ingress.js";
 
 const profile = {
 	account_id: "a".repeat(32),
@@ -51,6 +52,26 @@ function api(replies, managed = false) {
 		else process.env[profile.token_environment] = original;
 	}
 }
+
+test("named tunnels need no feature flag but keep their port reserved", (t) => {
+	for (const key of ["CLOUDFLARE_NAMED_TUNNELS", "NPM_ADMIN_PORT"]) {
+		const previous = process.env[key];
+		t.after(() => {
+			if (previous === undefined) delete process.env[key];
+			else process.env[key] = previous;
+		});
+		delete process.env[key];
+	}
+
+	assert.equal(tunnelOrigin(), "http://127.0.0.1:9180");
+
+	process.env.CLOUDFLARE_NAMED_TUNNELS = "false";
+	process.env.NPM_ADMIN_PORT = "81";
+	assert.equal(tunnelOrigin(), "http://127.0.0.1:9180");
+
+	process.env.NPM_ADMIN_PORT = "9180";
+	assert.equal(tunnelOrigin(), null);
+});
 
 test("only exact hostnames match the most specific zone", () => {
 	assert.equal(normalizeHostname(" Photo.Example.Com. "), row.hostname);

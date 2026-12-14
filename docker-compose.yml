@@ -14,8 +14,6 @@ services:
       DB_SQLITE_FILE: /data/database.sqlite
       CLOUDFLARED_AUTO_UPDATE: "true"
       CLOUDFLARED_PATH: /data/cloudflared/cloudflared
-      # Optional managed named tunnels. Connect with an API token in Settings → Cloudflare.
-      # CLOUDFLARE_NAMED_TUNNELS: "true"
     volumes:
       - npm-data:/data
       - npm-certs:/etc/letsencrypt

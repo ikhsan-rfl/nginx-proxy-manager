@@ -11,6 +11,10 @@ Only NPM administrators can configure accounts, publish, or stop tunnels. Publis
 destination without creating a redirect or changing its normal Nginx listener. [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/)
 connects outbound; you do not need to open a public inbound port for the service you publish.
 
+Named tunnel support is built in. NPM does not publish new hostnames automatically. If you previously disabled
+named tunnels with the old feature flag, publications still marked active can resume after an upgrade. Use
+**Unpublish** to stop serving a hostname.
+
 All three setups use a dedicated **loopback-only** Nginx listener at `127.0.0.1:9180`. Do not publish this port or use it
 for the NPM admin UI or streams. An unknown selector gets a 404, not the default site. Public HTTPS terminates at
 Cloudflare; the connector's local hop is HTTP on loopback. Treat a published URL as public unless you separately protect
@@ -40,13 +44,12 @@ Choose a duration and start sharing. The link expires when stopped or after the 
 
 ## Managed named tunnels
 
-Opt in on a build of NPM that includes managed tunnels. Bind the NPM admin port to loopback or a private management
-interface on the host, and restrict access to administrators. Do not expose the admin UI publicly.
+Bind the NPM admin port to loopback or a private management interface on the host, and restrict access to
+administrators. Do not expose the admin UI publicly.
 
-Set `CLOUDFLARE_NAMED_TUNNELS=true` in the NPM runtime. Set `CLOUDFLARED_PATH` to the absolute path of a verified,
-executable `cloudflared` binary inside the NPM container. Use the existing updater described under
-[Quick Tunnels](#quick-tunnels), which saves its verified copy to `/data/cloudflared/cloudflared`, or supply a verified
-binary for your architecture. Use a current `cloudflared` release. The managed connector uses
+The root Compose file sets up `CLOUDFLARED_PATH` and the updater described under [Quick Tunnels](#quick-tunnels).
+For a different setup, set `CLOUDFLARED_PATH` to the absolute path of a verified, executable `cloudflared` binary
+inside the NPM container. Use a current `cloudflared` release. The managed connector uses
 [`--token-file`](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/run-parameters/#token-file),
 which requires **2025.4.0 or later**. No separate connector service, Docker socket, or webhook is needed.
 
@@ -116,7 +119,7 @@ variables from your secret store. Do not share secrets in screenshots, logs, or 
 Use this advanced setup if you want to create a dedicated tunnel and run its connector yourself. Existing external
 profiles do not need to be converted to managed connections.
 
-1. Deploy a build that includes this feature and set `CLOUDFLARE_NAMED_TUNNELS=true` on NPM. Keep admin access private.
+1. Keep NPM admin access private.
 2. Create a **dedicated remotely managed tunnel** in Cloudflare and start `cloudflared` using the
    [Cloudflare setup instructions](https://developers.cloudflare.com/tunnel/get-started/#create-a-tunnel). Leave its
    routes unconfigured, or use only a final `http_status:404` rule. The connector must share NPM's network namespace

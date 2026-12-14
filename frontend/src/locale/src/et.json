@@ -408,7 +408,7 @@
 		"defaultMessage": "OAuthi sisselogimist enam ei toetata. Selle ühenduse haldamiseks asenda API-pääsuluba."
 	},
 	"cloudflare.managed-unavailable": {
-		"defaultMessage": "Selles serveris ei saa hallatavate tunnelite kaudu avaldada. Kontrolli, et nimega tunnelid on lubatud ja cloudflared on paigaldatud."
+		"defaultMessage": "Hallatavad tunnelid pole saadaval. Kontrolli, et CLOUDFLARED_PATH viitab käivitatavale cloudflaredi failile ja NPM-i haldusport ei ole 9180."
 	},
 	"cloudflare.manual-connection": {
 		"defaultMessage": "Käsitsi ühendamine"
@@ -429,7 +429,7 @@
 		"defaultMessage": "Avalda üks selle proksihosti hostinimedest hallatava Cloudflare’i ühenduse või olemasoleva tunneli kaudu."
 	},
 	"cloudflare.named-unavailable": {
-		"defaultMessage": "Nimega tunnelid pole selles serveris saadaval. Kontrolli serveri seadistust."
+		"defaultMessage": "Port 9180 on reserveeritud Cloudflare’i tunnelitele. Määra NPM_ADMIN_PORT väärtuseks teine port."
 	},
 	"cloudflare.no-accounts": {
 		"defaultMessage": "Kontosid pole veel. Ühenda seadetes Cloudflare’i konto või lisa välise tunneli profiil."

@@ -408,7 +408,7 @@
 		"defaultMessage": "O login por OAuth não é mais compatível. Substitua o token de API para gerenciar esta conexão."
 	},
 	"cloudflare.managed-unavailable": {
-		"defaultMessage": "Este servidor não pode publicar por túneis gerenciados. Verifique se os túneis nomeados estão habilitados e se o cloudflared está instalado."
+		"defaultMessage": "Os túneis gerenciados não estão disponíveis. Verifique se CLOUDFLARED_PATH aponta para um binário executável do cloudflared e se a porta de administração do NPM não é 9180."
 	},
 	"cloudflare.manual-connection": {
 		"defaultMessage": "Conexão manual"
@@ -429,7 +429,7 @@
 		"defaultMessage": "Publique um dos nomes deste host de proxy por uma conexão gerenciada da Cloudflare ou um túnel existente."
 	},
 	"cloudflare.named-unavailable": {
-		"defaultMessage": "Os túneis nomeados não estão disponíveis neste servidor. Verifique a configuração do servidor."
+		"defaultMessage": "A porta 9180 está reservada para túneis da Cloudflare. Defina NPM_ADMIN_PORT com outra porta."
 	},
 	"cloudflare.no-accounts": {
 		"defaultMessage": "Ainda não há contas. Conecte uma conta da Cloudflare ou adicione um perfil externo nas Configurações."

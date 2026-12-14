@@ -223,8 +223,11 @@ const cloudflare = {
 		return forHost(hostId, async () => {
 			const managed = input.connection_id !== undefined;
 			const service = tunnelOrigin();
-			if (!service)
-				throw new errs.ConfigurationError("Set CLOUDFLARE_NAMED_TUNNELS=true to publish a named tunnel.");
+			if (!service) {
+				throw new errs.ConfigurationError(
+					"Port 9180 is reserved for Cloudflare tunnels. Set NPM_ADMIN_PORT to a different port.",
+				);
+			}
 			const executable = managed ? await quickExecutable() : null;
 			if (managed && !executable) {
 				throw new errs.ConfigurationError(

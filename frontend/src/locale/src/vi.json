@@ -408,7 +408,7 @@
 		"defaultMessage": "Không còn hỗ trợ đăng nhập OAuth. Hãy thay mã thông báo API để quản lý kết nối này."
 	},
 	"cloudflare.managed-unavailable": {
-		"defaultMessage": "Máy chủ này chưa thể công bố qua đường hầm được quản lý. Hãy kiểm tra xem đường hầm có tên đã được bật và cloudflared đã được cài đặt chưa."
+		"defaultMessage": "Đường hầm được quản lý không khả dụng. Hãy kiểm tra xem CLOUDFLARED_PATH có trỏ đến tệp cloudflared có thể chạy được và cổng quản trị NPM có khác 9180 không."
 	},
 	"cloudflare.manual-connection": {
 		"defaultMessage": "Kết nối thủ công"
@@ -429,7 +429,7 @@
 		"defaultMessage": "Công bố một tên máy chủ của máy chủ proxy này qua kết nối Cloudflare được quản lý hoặc đường hầm có sẵn."
 	},
 	"cloudflare.named-unavailable": {
-		"defaultMessage": "Máy chủ này không hỗ trợ đường hầm có tên. Hãy kiểm tra cấu hình máy chủ."
+		"defaultMessage": "Cổng 9180 được dành riêng cho đường hầm Cloudflare. Hãy đặt NPM_ADMIN_PORT thành một cổng khác."
 	},
 	"cloudflare.no-accounts": {
 		"defaultMessage": "Chưa có tài khoản. Hãy kết nối tài khoản Cloudflare hoặc thêm hồ sơ bên ngoài trong phần Cài đặt."

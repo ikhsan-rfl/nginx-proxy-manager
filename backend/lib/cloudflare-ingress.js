@@ -16,9 +16,7 @@ const defaultServer = `server { listen 127.0.0.1:${PORT} default_server; server_
 const template = new URL("../templates/cloudflare_host.conf", import.meta.url);
 
 function tunnelOrigin() {
-	return process.env.CLOUDFLARE_NAMED_TUNNELS === "true" && Number(process.env.NPM_ADMIN_PORT) !== PORT
-		? `http://127.0.0.1:${PORT}`
-		: null;
+	return Number(process.env.NPM_ADMIN_PORT) !== PORT ? `http://127.0.0.1:${PORT}` : null;
 }
 
 async function assertTunnelHost(host) {
