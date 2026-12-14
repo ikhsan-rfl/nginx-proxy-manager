@@ -39,6 +39,7 @@ const apiTokenMaxLength = 8192;
 
 function ManualConnectionModal({ connection, onClose }: { connection?: CloudflareConnection; onClose: () => void }) {
 	const id = useId();
+	const actionLabel = connection ? "cloudflare.replace-api-token" : "cloudflare.add-account";
 	const tokenInput = useRef<HTMLInputElement>(null);
 	const [name, setName] = useState("");
 	const [accountId, setAccountId] = useState("");
@@ -84,7 +85,7 @@ function ManualConnectionModal({ connection, onClose }: { connection?: Cloudflar
 			<Form noValidate onSubmit={submit}>
 				<Modal.Header closeButton={!pending} closeLabel={intl.formatMessage({ id: "action.close" })}>
 					<Modal.Title id={`${id}-title`}>
-						<T id={connection ? "cloudflare.replace-api-token" : "cloudflare.manual-connection"} />
+						<T id={actionLabel} />
 					</Modal.Title>
 				</Modal.Header>
 				<Modal.Body>
@@ -162,7 +163,7 @@ function ManualConnectionModal({ connection, onClose }: { connection?: Cloudflar
 						<T id="cancel" />
 					</Button>
 					<Button type="submit" actionType="primary" disabled={pending} isLoading={pending}>
-						<T id={connection ? "cloudflare.replace-api-token" : "cloudflare.connect-account"} />
+						<T id={actionLabel} />
 					</Button>
 				</Modal.Footer>
 			</Form>
@@ -191,7 +192,7 @@ function ConnectionRow({
 				<div className="d-flex flex-wrap align-items-center gap-2">
 					<h4 className="m-0 text-break">{name}</h4>
 					<span className="badge bg-secondary-lt">
-						<T id={authType === "manual" ? "cloudflare.manual-connection" : "cloudflare.oauth"} />
+						<T id={authType === "manual" ? "cloudflare.api-token" : "cloudflare.oauth"} />
 					</span>
 				</div>
 				<div className="btn-list">
@@ -266,7 +267,7 @@ export default function CloudflareConnections() {
 					<T id="cloudflare.connections" />
 				</h3>
 				<Button actionType="primary" disabled={busy || !connections.isSuccess} onClick={() => setManual("new")}>
-					<T id="cloudflare.manual-connection" />
+					<T id="cloudflare.add-account" />
 				</Button>
 			</div>
 			<p className="text-secondary">

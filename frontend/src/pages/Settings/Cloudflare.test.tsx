@@ -224,14 +224,14 @@ describe("Cloudflare settings", () => {
 		expect(await screen.findByText("No external tunnel profiles yet.")).toBeVisible();
 	});
 
-	it("adds a manual connection with a masked API token and no environment variable", async () => {
+	it("adds an account with a masked API token and no environment variable", async () => {
 		const client = new QueryClient();
 		renderSettings(client);
-		const manual = await screen.findByRole("button", { name: "Manual connection" });
-		await waitFor(() => expect(manual).toBeEnabled());
+		const addAccount = await screen.findByRole("button", { name: "Add account" });
+		await waitFor(() => expect(addAccount).toBeEnabled());
 		expect(screen.queryByRole("button", { name: "Connect to Cloudflare" })).not.toBeInTheDocument();
-		fireEvent.click(manual);
-		const dialog = within(await screen.findByRole("dialog", { name: "Manual connection" }));
+		fireEvent.click(addAccount);
+		const dialog = within(await screen.findByRole("dialog", { name: "Add account" }));
 		const token = dialog.getByLabelText("Cloudflare API token");
 		expect(token).toHaveAttribute("type", "password");
 		expect(token).toHaveValue("");
@@ -241,23 +241,25 @@ describe("Cloudflare settings", () => {
 		});
 		const accountId = dialog.getByRole("textbox", { name: "Cloudflare account ID" });
 		fireEvent.change(accountId, { target: { value: "not-an-account-id" } });
-		const connect = dialog.getByRole("button", { name: "Connect account" });
-		fireEvent.click(connect);
+		const submit = dialog.getByRole("button", { name: "Add account" });
+		fireEvent.click(submit);
 		expect(dialog.getByRole("alert")).toHaveTextContent("32 hexadecimal characters");
 
 		fireEvent.change(accountId, { target: { value: ` ${managed.account_id.toUpperCase()} ` } });
-		fireEvent.click(connect);
+		fireEvent.click(submit);
 		expect(dialog.getByRole("alert")).toHaveTextContent("Enter a valid Cloudflare API token");
 		fireEvent.change(token, { target: { value: "invalid token" } });
-		fireEvent.click(connect);
+		fireEvent.click(submit);
 		expect(dialog.getByRole("alert")).toHaveTextContent("Enter a valid Cloudflare API token");
 		expect(fetchMock.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
 
 		fireEvent.change(token, { target: { value: manualApiToken } });
-		fireEvent.click(connect);
+		fireEvent.click(submit);
 		expect(token).toHaveValue("");
-		expect(await screen.findByRole("heading", { name: managed.name })).toBeInTheDocument();
-		expect(await screen.findByText(managed.domains[0].name)).toBeInTheDocument();
+		const managedConnections = within(await screen.findByRole("region", { name: "Managed connections" }));
+		expect(await managedConnections.findByRole("heading", { name: managed.name })).toBeInTheDocument();
+		expect(await managedConnections.findByText(managed.domains[0].name)).toBeVisible();
+		expect(managedConnections.getByText("Cloudflare API token")).toBeVisible();
 		expect(fetchMock).toHaveBeenCalledWith(
 			connectionsEndpoint,
 			expect.objectContaining({
