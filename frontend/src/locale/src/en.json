@@ -320,6 +320,69 @@
 	"cloudflare.connections-load-failed": {
 		"defaultMessage": "Could not load managed Cloudflare connections."
 	},
+	"cloudflare.connector-active-connections": {
+		"defaultMessage": "Active connections"
+	},
+	"cloudflare.connector-connected": {
+		"defaultMessage": "Connected"
+	},
+	"cloudflare.connector-connected-since": {
+		"defaultMessage": "Connected since"
+	},
+	"cloudflare.connector-connecting": {
+		"defaultMessage": "Connecting"
+	},
+	"cloudflare.connector-edge-locations": {
+		"defaultMessage": "Active Cloudflare edge locations"
+	},
+	"cloudflare.connector-errors": {
+		"defaultMessage": "Origin/proxy errors"
+	},
+	"cloudflare.connector-external-stats": {
+		"defaultMessage": "NPM does not run this connector, so its metrics are unavailable here."
+	},
+	"cloudflare.connector-health-help": {
+		"defaultMessage": "Requests and errors are counted since the current cloudflared process started. Connector status does not confirm public reachability."
+	},
+	"cloudflare.connector-idle": {
+		"defaultMessage": "Not running"
+	},
+	"cloudflare.connector-last-interruption": {
+		"defaultMessage": "Last interruption"
+	},
+	"cloudflare.connector-metrics": {
+		"defaultMessage": "Connector metrics"
+	},
+	"cloudflare.connector-monitoring-scope": {
+		"defaultMessage": "Since monitoring started."
+	},
+	"cloudflare.connector-no-edge-locations": {
+		"defaultMessage": "None reported"
+	},
+	"cloudflare.connector-no-interruption": {
+		"defaultMessage": "None completed"
+	},
+	"cloudflare.connector-offline": {
+		"defaultMessage": "Offline"
+	},
+	"cloudflare.connector-recovered": {
+		"defaultMessage": "{duration}, recovered at {time}"
+	},
+	"cloudflare.connector-requests": {
+		"defaultMessage": "Requests"
+	},
+	"cloudflare.connector-shared-stats": {
+		"defaultMessage": "These totals are shared by all hostnames on this managed tunnel."
+	},
+	"cloudflare.connector-status": {
+		"defaultMessage": "Connector status"
+	},
+	"cloudflare.connector-unavailable": {
+		"defaultMessage": "Unavailable"
+	},
+	"cloudflare.connector-watchdog-restarts": {
+		"defaultMessage": "Watchdog restarts"
+	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Remove Cloudflare account"
 	},

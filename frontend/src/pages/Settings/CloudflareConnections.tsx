@@ -7,10 +7,12 @@ import {
 	replaceCloudflareConnectionToken,
 } from "src/api/backend/cloudflare";
 import { Button, Loading } from "src/components";
+import { type ConnectorHealth, ConnectorHealthDetails } from "src/components/CloudflareConnectorHealth";
 import {
 	cloudflareAccountIdPattern,
 	cloudflareErrorMessage,
 	useCloudflareConnections,
+	useCloudflareConnectorHealth,
 	useDeleteCloudflareConnection,
 	useRefreshCloudflareConnection,
 	useUpdateCloudflareConnectionCache,
@@ -173,24 +175,29 @@ function ManualConnectionModal({ connection, onClose }: { connection?: Cloudflar
 
 function ConnectionRow({
 	connection,
+	health,
 	busy,
 	onReplaceToken,
 	onDelete,
 }: {
 	connection: CloudflareConnection;
+	health: ConnectorHealth;
 	busy: boolean;
 	onReplaceToken: () => void;
 	onDelete: () => void;
 }) {
+	const headingId = useId();
 	const { id, name, authType, accountId, domains, tokenConfigured } = connection;
 	const refresh = useRefreshCloudflareConnection();
 	const needsConversion = authType === "oauth";
 
 	return (
-		<div className="list-group-item px-0">
+		<article className="list-group-item px-0" aria-labelledby={headingId}>
 			<div className="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-2">
 				<div className="d-flex flex-wrap align-items-center gap-2">
-					<h4 className="m-0 text-break">{name}</h4>
+					<h4 className="m-0 text-break" id={headingId}>
+						{name}
+					</h4>
 					<span className="badge bg-secondary-lt">
 						<T id={authType === "manual" ? "cloudflare.api-token" : "cloudflare.oauth"} />
 					</span>
@@ -237,17 +244,24 @@ function ConnectionRow({
 				<dt className="col-sm-4">
 					<T id="cloudflare.domains" />
 				</dt>
-				<dd className="col-sm-8 mb-0">
+				<dd className="col-sm-8">
 					<DomainList domains={domains} />
 				</dd>
+				<ConnectorHealthDetails health={health} />
 			</dl>
-		</div>
+		</article>
 	);
 }
 
 export default function CloudflareConnections() {
 	const id = useId();
 	const connections = useCloudflareConnections();
+	const rows = connections.data?.connections ?? [];
+	const health = useCloudflareConnectorHealth(rows.length > 0);
+	const connectors = new Map(
+		health.isSuccess ? health.data.connectors.map((connector) => [connector.connectionId, connector] as const) : [],
+	);
+	const missingHealth = health.isPending ? "loading" : health.isError ? "unavailable" : "idle";
 	const deleteConnection = useDeleteCloudflareConnection();
 	const [manual, setManual] = useState<CloudflareConnection | "new" | null>(null);
 	const busy = manual !== null;
@@ -293,16 +307,22 @@ export default function CloudflareConnections() {
 					</Button>
 				</Alert>
 			)}
-			{connections.isSuccess && !connections.data.connections.length && (
+			{connections.isSuccess && !rows.length && (
 				<p className="text-secondary mb-0">
 					<T id="cloudflare.no-connections" />
 				</p>
 			)}
+			{rows.length > 0 && (
+				<p className="text-secondary">
+					<T id="cloudflare.connector-health-help" />
+				</p>
+			)}
 			<div className="list-group list-group-flush">
-				{connections.data?.connections.map((connection) => (
+				{rows.map((connection) => (
 					<ConnectionRow
 						key={connection.id}
 						connection={connection}
+						health={connectors.get(connection.id) ?? missingHealth}
 						busy={busy || deleteConnection.isPending}
 						onReplaceToken={() => setManual(connection)}
 						onDelete={() => remove(connection)}

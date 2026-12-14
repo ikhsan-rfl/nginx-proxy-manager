@@ -12,6 +12,7 @@ import {
 	deleteCloudflareConnection,
 	getCloudflareAccounts,
 	getCloudflareConnections,
+	getCloudflareConnectorHealth,
 	getCloudflarePublications,
 	getCloudflarePublishedHosts,
 	refreshCloudflareConnection,
@@ -70,6 +71,17 @@ export function useCloudflareConnections() {
 	return useQuery({ queryKey: connectionsKey, queryFn: getCloudflareConnections, retry: false });
 }
 
+export function useCloudflareConnectorHealth(enabled: boolean) {
+	return useQuery({
+		queryKey: ["cloudflare", "connector-health"],
+		queryFn: getCloudflareConnectorHealth,
+		enabled,
+		retry: false,
+		refetchInterval: 5_000,
+		refetchIntervalInBackground: false,
+	});
+}
+
 function useUpdateCloudflareConnection<Input>(mutationFn: (input: Input) => Promise<CloudflareConnection>) {
 	const onSuccess = useUpdateCloudflareConnectionCache();
 	return useMutation({ mutationFn, retry: false, onSuccess });
@@ -126,19 +138,13 @@ export function useCloudflarePublications(hostId: number) {
 		queryKey: hostKey(hostId),
 		queryFn: () => getCloudflarePublications(hostId),
 		retry: false,
-		refetchInterval: ({ state: { data } }) => {
-			if (
-				data?.named?.status === "pending" ||
-				data?.quick?.status === "pending" ||
-				(data?.named?.status === "active" && data.named.connectorStatus === "connecting")
-			) {
-				return 5_000;
-			}
-			return data?.quick?.status === "active" ||
-				(data?.named?.status === "active" && data.named.connectionId != null)
-				? 15_000
-				: false;
-		},
+		refetchInterval: ({ state: { data } }) =>
+			data?.named?.status === "pending" ||
+			data?.quick?.status === "pending" ||
+			data?.quick?.status === "active" ||
+			(data?.named?.status === "active" && data.named.connectionId != null)
+				? 5_000
+				: false,
 	});
 }
 

@@ -320,6 +320,69 @@
 	"cloudflare.connections-load-failed": {
 		"defaultMessage": "Não foi possível carregar as conexões gerenciadas da Cloudflare."
 	},
+	"cloudflare.connector-active-connections": {
+		"defaultMessage": "Conexões ativas"
+	},
+	"cloudflare.connector-connected": {
+		"defaultMessage": "Conectado"
+	},
+	"cloudflare.connector-connected-since": {
+		"defaultMessage": "Conectado desde"
+	},
+	"cloudflare.connector-connecting": {
+		"defaultMessage": "Conectando"
+	},
+	"cloudflare.connector-edge-locations": {
+		"defaultMessage": "Locais ativos da rede de borda da Cloudflare"
+	},
+	"cloudflare.connector-errors": {
+		"defaultMessage": "Erros de origem ou proxy"
+	},
+	"cloudflare.connector-external-stats": {
+		"defaultMessage": "O NPM não executa esse conector, então suas métricas não estão disponíveis aqui."
+	},
+	"cloudflare.connector-health-help": {
+		"defaultMessage": "As solicitações e os erros são contados desde o início do processo atual do cloudflared. O status do conector não confirma que o serviço está acessível publicamente."
+	},
+	"cloudflare.connector-idle": {
+		"defaultMessage": "Não está em execução"
+	},
+	"cloudflare.connector-last-interruption": {
+		"defaultMessage": "Última interrupção"
+	},
+	"cloudflare.connector-metrics": {
+		"defaultMessage": "Métricas do conector"
+	},
+	"cloudflare.connector-monitoring-scope": {
+		"defaultMessage": "Desde o início do monitoramento."
+	},
+	"cloudflare.connector-no-edge-locations": {
+		"defaultMessage": "Nenhum local informado"
+	},
+	"cloudflare.connector-no-interruption": {
+		"defaultMessage": "Nenhuma concluída"
+	},
+	"cloudflare.connector-offline": {
+		"defaultMessage": "Offline"
+	},
+	"cloudflare.connector-recovered": {
+		"defaultMessage": "{duration}, conexão restabelecida em {time}"
+	},
+	"cloudflare.connector-requests": {
+		"defaultMessage": "Solicitações"
+	},
+	"cloudflare.connector-shared-stats": {
+		"defaultMessage": "Esses totais são compartilhados por todos os nomes de host deste túnel gerenciado."
+	},
+	"cloudflare.connector-status": {
+		"defaultMessage": "Status do conector"
+	},
+	"cloudflare.connector-unavailable": {
+		"defaultMessage": "Indisponível"
+	},
+	"cloudflare.connector-watchdog-restarts": {
+		"defaultMessage": "Reinicializações pelo watchdog"
+	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Remover conta da Cloudflare"
 	},

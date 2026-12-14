@@ -1,8 +1,13 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs/promises";
-import http from "node:http";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
+import {
+	connectorMetricsPort,
+	connectorMetricsSnapshot,
+	readConnectorEndpoint,
+	scrapeConnectorMetrics,
+} from "./cloudflare-connector-metrics.js";
 
 const [executable, timeout] = process.argv.slice(2);
 const startupTimeout = Number(timeout);
@@ -39,19 +44,6 @@ function stop() {
 process.once("disconnect", stop);
 process.once("SIGTERM", stop);
 
-function probe(port) {
-	return new Promise((resolve) => {
-		const request = http.get(
-			{ hostname: "127.0.0.1", port, path: "/ready", signal: AbortSignal.timeout(750) },
-			(response) => {
-				resolve(response.statusCode === 200);
-				response.destroy();
-			},
-		);
-		request.once("error", () => resolve(false));
-	});
-}
-
 async function run(token) {
 	if (typeof token !== "string" || !/^[a-z0-9_+/.=-]{1,8192}$/i.test(token)) return;
 	home = await fs.mkdtemp(join(tmpdir(), "npm-managed-tunnel-"));
@@ -62,7 +54,21 @@ async function run(token) {
 	if (stopping) return;
 	child = spawn(
 		executable,
-		["tunnel", "--config", config, "--no-autoupdate", "--metrics", "127.0.0.1:0", "run", "--token-file", tokenFile],
+		[
+			"tunnel",
+			"--config",
+			config,
+			"--no-autoupdate",
+			"--protocol",
+			"auto",
+			"--loglevel",
+			"info",
+			"--metrics",
+			"127.0.0.1:0",
+			"run",
+			"--token-file",
+			tokenFile,
+		],
 		{
 			cwd: home,
 			env: { HOME: home, PATH: process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin" },
@@ -72,21 +78,37 @@ async function run(token) {
 	startupTimer = setTimeout(stop, startupTimeout);
 	let port;
 	let connected = false;
+	let metrics = null;
+	let nextScrape = 0;
+	const report = (status, snapshot = null) => {
+		if (process.connected) process.send({ status, metrics: snapshot }, () => {});
+	};
 	const check = async () => {
-		const ready = await probe(port);
+		const ready = await readConnectorEndpoint(port, "/ready", 4_096);
 		if (stopping || !child) return;
-		if (ready) {
+		if (ready === null) {
+			if (connected) report("offline");
+			connected = false;
+			metrics = null;
+			nextScrape = 0;
+		} else {
 			// cloudflared has consumed the token by the time its edge readiness succeeds.
 			if (startupTimer) await fs.rm(tokenFile, { force: true }).catch(() => {});
+			if (stopping || !child) return;
 			clearTimeout(startupTimer);
 			startupTimer = null;
+			connected = true;
+			const now = performance.now();
+			if (now >= nextScrape) {
+				nextScrape = now + 5_000;
+				// Readiness and supervision are independent of the optional metrics scrape.
+				void scrapeConnectorMetrics(port).then((sample) => {
+					if (!stopping && connected) metrics = sample;
+				});
+			}
+			report("connected", connectorMetricsSnapshot(ready, metrics));
 		}
-		if (stopping || !child) return;
-		if (ready !== connected) {
-			connected = ready;
-			if (process.connected) process.send(ready ? "connected" : "offline", () => {});
-		}
-		probeTimer = setTimeout(check, connected ? 2_000 : 300);
+		probeTimer = setTimeout(check, startupTimer ? 300 : 2_000);
 	};
 	for (const stream of [child.stdout, child.stderr]) {
 		let tail = "";
@@ -94,12 +116,8 @@ async function run(token) {
 			if (port || stopping) return;
 			const text = tail + chunk.toString("utf8");
 			tail = text.slice(-128);
-			const match = text.match(/Starting metrics server on 127\.0\.0\.1:(\d{1,5})\/metrics\b/);
-			const candidate = Number(match?.[1]);
-			if (candidate > 0 && candidate <= 65535) {
-				port = candidate;
-				void check();
-			}
+			port = connectorMetricsPort(text);
+			if (port) void check();
 		});
 	}
 	await new Promise((resolve) => {

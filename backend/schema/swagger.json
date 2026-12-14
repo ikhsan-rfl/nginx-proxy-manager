@@ -107,6 +107,9 @@
 		"/cloudflare/connections/{connectionID}/token": {
 			"$ref": "./paths/cloudflare/connection-token.json"
 		},
+		"/cloudflare/connector-health": {
+			"$ref": "./paths/cloudflare/connector-health.json"
+		},
 		"/cloudflare/hosts": {
 			"$ref": "./paths/cloudflare/hosts.json"
 		},

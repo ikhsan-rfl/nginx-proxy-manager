@@ -1,0 +1,48 @@
+{
+	"get": {
+		"operationId": "cloudflareConnectorHealth",
+		"summary": "List local health for managed Cloudflare connectors",
+		"tags": ["cloudflare"],
+		"security": [{ "bearerAuth": ["admin"] }],
+		"responses": {
+			"200": {
+				"description": "Managed connector status and summarized metrics, when available",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"properties": {
+								"connectors": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"connection_id": {
+												"$ref": "../../components/cloudflare.json#/$defs/connection_id"
+											},
+											"status": {
+												"type": "string",
+												"enum": ["connected", "connecting", "offline"]
+											},
+											"metrics": {
+												"$ref": "../../components/cloudflare.json#/$defs/connector_metrics"
+											},
+											"recovery": {
+												"$ref": "../../components/cloudflare.json#/$defs/connector_recovery"
+											}
+										},
+										"required": ["connection_id", "status", "metrics"],
+										"additionalProperties": false
+									}
+								}
+							},
+							"required": ["connectors"],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"403": { "description": "Administrator required" }
+		}
+	}
+}

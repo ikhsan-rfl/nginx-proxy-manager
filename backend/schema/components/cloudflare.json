@@ -229,6 +229,51 @@
 			],
 			"additionalProperties": false
 		},
+		"connector_recovery": {
+			"description": "Readiness observed while this managed connector is supervised. Resets when monitoring stops or NPM restarts.",
+			"type": "object",
+			"properties": {
+				"connected_since": { "type": ["string", "null"], "format": "date-time" },
+				"last_interruption": {
+					"description": "The most recent completed interruption, excluding initial connection attempts",
+					"type": ["object", "null"],
+					"properties": {
+						"recovered_at": { "type": "string", "format": "date-time" },
+						"duration_ms": { "type": "integer", "minimum": 0 }
+					},
+					"required": ["recovered_at", "duration_ms"],
+					"additionalProperties": false
+				},
+				"watchdog_restarts": { "type": "integer", "minimum": 0 }
+			},
+			"required": ["connected_since", "last_interruption", "watchdog_restarts"],
+			"additionalProperties": false
+		},
+		"connector_snapshot": {
+			"type": "object",
+			"properties": {
+				"status": { "type": "string", "enum": ["connected", "connecting", "offline"] },
+				"metrics": { "$ref": "#/$defs/connector_metrics" },
+				"recovery": { "$ref": "#/$defs/connector_recovery" }
+			},
+			"required": ["status", "metrics"],
+			"additionalProperties": false
+		},
+		"connector_metrics": {
+			"type": ["object", "null"],
+			"properties": {
+				"edge_locations": {
+					"type": "array",
+					"maxItems": 16,
+					"items": { "type": "string", "pattern": "^[A-Z0-9]{3,8}$" }
+				},
+				"active_connections": { "type": ["integer", "null"], "minimum": 0, "maximum": 9007199254740991 },
+				"total_requests": { "type": ["integer", "null"], "minimum": 0, "maximum": 9007199254740991 },
+				"request_errors": { "type": ["integer", "null"], "minimum": 0, "maximum": 9007199254740991 }
+			},
+			"required": ["edge_locations", "active_connections", "total_requests", "request_errors"],
+			"additionalProperties": false
+		},
 		"publication": {
 			"type": "object",
 			"properties": {
@@ -259,6 +304,10 @@
 				"connection_id": {
 					"description": "Present only for named publications using a managed connection",
 					"$ref": "#/$defs/connection_id"
+				},
+				"connector_health": {
+					"description": "Local connector health for an active managed named or Quick Tunnel when available",
+					"$ref": "#/$defs/connector_snapshot"
 				},
 				"connector_status": {
 					"description": "Connector status for a managed connection",

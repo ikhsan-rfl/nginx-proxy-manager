@@ -37,6 +37,7 @@ async function manualInput(path, req) {
 }
 
 router.use(admin);
+router.get("/connector-health", (_, res) => res.send(cloudflare.connectorHealth()));
 router.get("/connections", async (_, res) => res.send(await cloudflare.connections()));
 router.post("/connections", async (req, res) => {
 	if (typeof req.body?.name !== "string" || typeof req.body?.account_id !== "string") {

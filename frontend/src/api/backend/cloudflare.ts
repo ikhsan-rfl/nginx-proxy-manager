@@ -46,11 +46,33 @@ export interface CloudflareConnections {
 	managedAvailable: boolean;
 }
 
+export interface CloudflareConnectorRecovery {
+	connectedSince: string | null;
+	lastInterruption: { recoveredAt: string; durationMs: number } | null;
+	watchdogRestarts: number;
+}
+
+export interface CloudflareConnectorSnapshot {
+	status: "connected" | "connecting" | "offline";
+	metrics: {
+		edgeLocations: string[];
+		activeConnections: number | null;
+		totalRequests: number | null;
+		requestErrors: number | null;
+	} | null;
+	recovery?: CloudflareConnectorRecovery;
+}
+
+export interface CloudflareConnectorHealth extends CloudflareConnectorSnapshot {
+	connectionId: number;
+}
+
 export interface CloudflarePublication {
 	hostname: string | null;
 	accountId: number | null;
 	connectionId?: number | null;
-	connectorStatus?: "connecting" | "connected" | "offline";
+	connectorStatus?: CloudflareConnectorSnapshot["status"];
+	connectorHealth?: CloudflareConnectorSnapshot;
 	status: "active" | "pending" | "cleanup_required";
 	expiresOn: string | null;
 }
@@ -89,6 +111,10 @@ export async function deleteCloudflareAccount(id: number): Promise<void> {
 
 export async function getCloudflareConnections(): Promise<CloudflareConnections> {
 	return api.get({ url: connectionsUrl });
+}
+
+export async function getCloudflareConnectorHealth(): Promise<{ connectors: CloudflareConnectorHealth[] }> {
+	return api.get({ url: "/cloudflare/connector-health" });
 }
 
 export async function createCloudflareConnection({

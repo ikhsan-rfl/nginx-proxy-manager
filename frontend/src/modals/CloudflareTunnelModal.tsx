@@ -9,6 +9,7 @@ import type {
 	CloudflareQuickDuration,
 } from "src/api/backend/cloudflare";
 import { Button, HasPermission, Loading } from "src/components";
+import { ConnectorHealthDetails } from "src/components/CloudflareConnectorHealth";
 import {
 	cloudflareErrorMessage,
 	cloudflareHostnames,
@@ -154,6 +155,32 @@ function PublicationDetails({
 				<p className="text-secondary">
 					<T id="cloudflare.expires" data={{ time: formatDateTime(expiresOn, intl.locale) }} />
 				</p>
+			)}
+			{active && (
+				<section className="border-top pt-3 mt-3 mb-3" aria-labelledby={`${id}-metrics`}>
+					<h4 id={`${id}-metrics`}>
+						<T id="cloudflare.connector-metrics" />
+					</h4>
+					{managed || mode === "quick" ? (
+						<>
+							<dl className="row mb-0">
+								<ConnectorHealthDetails health={publication.connectorHealth ?? "unavailable"} />
+							</dl>
+							<p className="text-secondary small mb-0">
+								{managed && (
+									<>
+										<T id="cloudflare.connector-shared-stats" />{" "}
+									</>
+								)}
+								<T id="cloudflare.connector-health-help" />
+							</p>
+						</>
+					) : (
+						<p className="text-secondary small mb-0">
+							<T id="cloudflare.connector-external-stats" />
+						</p>
+					)}
+				</section>
 			)}
 			<div className="btn-list">
 				{status !== "pending" && (
