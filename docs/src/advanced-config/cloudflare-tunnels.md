@@ -73,46 +73,13 @@ Existing connections that use `CLOUDFLARE_API_TOKEN_<UPPERCASE_ACCOUNT_ID>` (inc
 Use **Replace API token** to move one of these connections to a saved token. A saved token takes precedence over the
 server environment variable.
 
-### Connect with OAuth (optional)
+### Switch a previous OAuth connection to an API token
 
-1. In Cloudflare, [register an OAuth client](https://developers.cloudflare.com/fundamentals/oauth/create-an-oauth-client/)
-   for Authorization Code with PKCE (S256). Choose token authentication `none` for a public client (no secret), or
-   `client_secret_basic` for a confidential client. This choice is separate from Cloudflare's client visibility setting.
-   Allow **DNS → Read and Edit**, **Zone → Read**, and **Cloudflare One Connectors → Read and Edit**. NPM requests
-   `dns.read dns.write zone.read teams-connectors.write teams-connectors.read` by default.
-2. Register the **exact callback URI** on your private NPM admin origin, with the path
-   `/api/cloudflare/oauth/callback`. Use HTTPS by default, for example
-   `https://npm-admin.example.com/api/cloudflare/oauth/callback`. The administrator's browser must be able to reach this
-   origin, for example on a private network or over a VPN.
-   Do not make the admin UI public for OAuth. If you use a reverse proxy in front of the admin UI, do not log callback
-   query strings; they can contain a temporary authorization code.
-3. Set these variables in the NPM runtime to enable the OAuth button:
-
-   | Variable | Value |
-   | --- | --- |
-   | `CLOUDFLARE_OAUTH_CLIENT_ID` | The registered client ID. |
-   | `CLOUDFLARE_OAUTH_REDIRECT_URI` | The exact callback URI registered in Cloudflare. HTTPS is required by default. |
-   | `CLOUDFLARE_OAUTH_ALLOW_HTTP` | Optional. Set to `true` to allow an HTTP callback over a trusted connection. |
-   | `CLOUDFLARE_OAUTH_SCOPES` | Optional space-separated override. Leave unset to use the default scopes above. |
-   | `CLOUDFLARE_OAUTH_CLIENT_SECRET` | Set only for a registered `client_secret_basic` client. Keep it server-side. |
-
-4. After applying the settings, sign in to NPM using the **same origin** (scheme, hostname, and port) as the callback.
-   In **Settings → Cloudflare**, choose **Connect to Cloudflare**, authorize the client, and select the account to
-   connect. This does not publish a hostname.
-
-**HTTP is for local or otherwise protected admin connections only**, such as over a VPN or SSH port forwarding.
-If Cloudflare accepts the HTTP URI for your client, register that exact URI and enable the flag above. For example,
-with the admin UI on `http://127.0.0.1:81`, use `http://127.0.0.1:81/api/cloudflare/oauth/callback`. HTTP does not
-protect your admin session or callback traffic on an untrusted network, even with PKCE. Do not use it for a
-publicly reachable admin UI.
-
-See [Cloudflare's OAuth integration documentation](https://developers.cloudflare.com/fundamentals/oauth/integrate-with-cloudflare/)
-and use the [scopes Cloudflare offers for your client](https://developers.cloudflare.com/fundamentals/oauth/create-an-oauth-client/#select-scopes)
-for zone discovery, tunnel management, and DNS writes. Third-party scope availability and the ability of a registered
-client to perform all production tunnel and DNS
-operations have not been verified against a live Cloudflare account. If the necessary access is unavailable, use the
-API token setup. NPM can refresh access if Cloudflare returns a refresh token, which requires the registered
-`refresh_token` grant and `offline_access` scope. If refresh is unavailable, reconnect when access expires.
+OAuth onboarding is no longer available. In **Settings → Cloudflare**, choose **Replace API token** on the existing
+connection and enter a scoped token for the same account. This keeps the connection, tunnel, and publications in place.
+An existing connector can keep serving with its separate tunnel credential, but managing the tunnel and DNS requires
+an API token. You can remove the old `CLOUDFLARE_OAUTH_*` settings. The `/api/cloudflare/oauth/*` endpoints and the
+`oauth_available` field in `GET /api/cloudflare/connections` have been removed.
 
 ### Publish and stop a managed hostname
 
@@ -129,11 +96,10 @@ accounts you trust: Cloudflare-side tunnel administrators can change the connect
 which services on NPM's network it can reach.
 
 **Unpublish** closes the local route first, even if remote cleanup requires fresh credentials. Replace the API token
-or reconnect with OAuth if needed, then use **Retry cleanup**. Stopping the last publication stops the managed
-connector. Once all publications have been cleaned up, disconnecting the account removes the empty, NPM-owned tunnel.
+if needed, then use **Retry cleanup**. Stopping the last publication stops the managed connector. Once all publications
+have been cleaned up, disconnecting the account removes the empty, NPM-owned tunnel.
 
-NPM restores connectors for active managed publications on restart. An existing connector uses a separate tunnel
-credential and can keep serving even if OAuth needs reauthorization for management operations.
+NPM restores connectors for active managed publications on restart using their separate tunnel credentials.
 
 ### Back up the managed credentials
 
@@ -141,10 +107,9 @@ Back up `/data` and the NPM database together. If you back up only selected file
 `/data/cloudflare/credential.key`. When restoring, keep the key file at `0600` and its parent directory at `0700`, both
 owned by the NPM runtime user. If you supply `CLOUDFLARE_CREDENTIAL_KEY` instead, keep the same value available when
 restoring: it must be exactly 32 bytes encoded as standard padded Base64, with no whitespace. The database alone cannot
-restore saved API tokens, OAuth authorizations, or connector credentials without the original key. Protect the key and
-database backups with restricted access and encryption: together they can reveal credentials. Restore any tokens that
-still use environment variables, and any OAuth client secret, from your secret store. Do not share secrets in
-screenshots, logs, or support messages.
+restore saved API tokens or connector credentials without the original key. Protect the key and database backups with
+restricted access and encryption: together they can reveal credentials. Restore any tokens that still use environment
+variables from your secret store. Do not share secrets in screenshots, logs, or support messages.
 
 ## Externally managed named tunnels
 

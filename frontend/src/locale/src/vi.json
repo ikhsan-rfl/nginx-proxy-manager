@@ -311,9 +311,6 @@
 	"cloudflare.connect-account": {
 		"defaultMessage": "Kết nối tài khoản"
 	},
-	"cloudflare.connect-to-cloudflare": {
-		"defaultMessage": "Kết nối với Cloudflare"
-	},
 	"cloudflare.connection-credentials-unavailable": {
 		"defaultMessage": "Thông tin xác thực Cloudflare cho kết nối này chưa được cấu hình."
 	},
@@ -407,6 +404,9 @@
 	"cloudflare.invalid-zone-id": {
 		"defaultMessage": "Nhập ID vùng gồm 32 ký tự thập lục phân cho {domain}."
 	},
+	"cloudflare.legacy-oauth-token": {
+		"defaultMessage": "Không còn hỗ trợ đăng nhập OAuth. Hãy thay mã thông báo API để quản lý kết nối này."
+	},
 	"cloudflare.managed-unavailable": {
 		"defaultMessage": "Máy chủ này chưa thể công bố qua đường hầm được quản lý. Hãy kiểm tra xem đường hầm có tên đã được bật và cloudflared đã được cài đặt chưa."
 	},
@@ -448,30 +448,6 @@
 	},
 	"cloudflare.oauth": {
 		"defaultMessage": "Kết nối OAuth"
-	},
-	"cloudflare.oauth-account-option": {
-		"defaultMessage": "{name} (ID tài khoản: {accountId})"
-	},
-	"cloudflare.oauth-complete-failed": {
-		"defaultMessage": "Không thể hoàn tất ủy quyền Cloudflare. Hãy bắt đầu lại và kiểm tra tài khoản cùng các phạm vi OAuth."
-	},
-	"cloudflare.oauth-no-accounts": {
-		"defaultMessage": "Không tìm thấy tài khoản Cloudflare phù hợp. Hãy kiểm tra tài khoản và các phạm vi OAuth."
-	},
-	"cloudflare.oauth-origin": {
-		"defaultMessage": "Mở Nginx Proxy Manager bằng cùng địa chỉ đã cấu hình cho URI gọi lại OAuth của Cloudflare, rồi thử lại."
-	},
-	"cloudflare.oauth-restart": {
-		"defaultMessage": "Đóng hộp thoại này rồi kết nối lại với Cloudflare để thử lại."
-	},
-	"cloudflare.oauth-selection-help": {
-		"defaultMessage": "Chọn tài khoản Cloudflare và xem các vùng DNS hiện có. Việc kết nối không công bố tên miền."
-	},
-	"cloudflare.oauth-start-failed": {
-		"defaultMessage": "Không thể bắt đầu ủy quyền Cloudflare. Hãy kiểm tra cấu hình OAuth trên máy chủ rồi thử lại."
-	},
-	"cloudflare.oauth-unavailable": {
-		"defaultMessage": "OAuth chưa được cấu hình trên máy chủ này. Bạn vẫn có thể kết nối thủ công bằng cách nhập mã thông báo API Cloudflare."
 	},
 	"cloudflare.open-settings": {
 		"defaultMessage": "Mở cài đặt Cloudflare"

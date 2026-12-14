@@ -10,7 +10,6 @@ import {
 } from "../lib/cloudflare-connector.js";
 import { applyTunnelIngress, assertTunnelHost, closeTunnelIngress, tunnelOrigin } from "../lib/cloudflare-ingress.js";
 import { withCloudflareLock, withProxyHostLock } from "../lib/cloudflare-lock.js";
-import { oauthConfigured, takeOAuthSelection } from "../lib/cloudflare-oauth.js";
 import { quickExecutable, quickRunning, startQuickWorker, stopQuickWorker } from "../lib/cloudflare-quick.js";
 import errs from "../lib/error.js";
 import { global as logger } from "../logger.js";
@@ -25,7 +24,6 @@ import {
 	loadConnection,
 	refreshConnection,
 	replaceManualToken,
-	saveOAuthConnection,
 	verifyConnectionZone,
 } from "./cloudflare-connections.js";
 
@@ -189,15 +187,10 @@ const cloudflare = {
 		return {
 			connections: await listConnections(),
 			managed_available: Boolean(tunnelOrigin() && (await quickExecutable())),
-			oauth_available: oauthConfigured(),
 		};
 	},
 	addConnection(input) {
 		return exclusive(() => addManualConnection(input));
-	},
-	connectOAuth(sessionToken, input) {
-		const { grant, name, account_id } = takeOAuthSelection(sessionToken, input);
-		return exclusive(() => saveOAuthConnection({ name, account_id }, grant));
 	},
 	refreshConnection(id) {
 		return exclusive(() => refreshConnection(id));

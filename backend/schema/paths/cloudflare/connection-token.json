@@ -11,7 +11,7 @@
 	],
 	"put": {
 		"operationId": "replaceCloudflareConnectionToken",
-		"summary": "Replace the API token for a managed manual connection",
+		"summary": "Set or replace the API token for a managed connection",
 		"tags": [
 			"cloudflare"
 		],
@@ -24,7 +24,7 @@
 		],
 		"responses": {
 			"200": {
-				"description": "Token updated without modifying the tunnel or its publications",
+				"description": "Token updated without modifying the tunnel or its publications; older OAuth connections become manual",
 				"content": {
 					"application/json": {
 						"schema": {
@@ -34,7 +34,7 @@
 				}
 			},
 			"400": {
-				"description": "Invalid input, non-manual connection, or Cloudflare API error"
+				"description": "Invalid input or Cloudflare API error"
 			},
 			"403": {
 				"description": "Administrator required"

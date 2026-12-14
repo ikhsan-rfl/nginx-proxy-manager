@@ -1,9 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import EasyModal from "ez-modal-react";
-import type { Window as HappyDOMWindow } from "happy-dom";
-import { StrictMode } from "react";
-import { BrowserRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router-dom";
 import AuthStore from "src/modules/AuthStore";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Cloudflare from "./Cloudflare";
@@ -11,10 +9,7 @@ import Settings from "./index";
 
 const endpoint = "/api/cloudflare/accounts";
 const connectionsEndpoint = "/api/cloudflare/connections";
-const oauthEndpoint = "/api/cloudflare/oauth";
 const settingsPath = "/settings?tab=cloudflare";
-const callbackPath = "/api/cloudflare/oauth/callback";
-const npmOrigin = "https://npm.example.com";
 const details = {
 	name: "Personal",
 	account_id: "a".repeat(32),
@@ -34,37 +29,22 @@ const managed = {
 	tunnel_id: null as string | null,
 	token_configured: true,
 };
-const oauthSelection = {
-	selection_id: "s".repeat(43),
-	accounts: [
-		{ name: "First account", account_id: "c".repeat(32), domains: details.domains },
-		{ name: "Second account", account_id: "d".repeat(32), domains: managed.domains },
-	],
-};
-const callback = { state: "a".repeat(43), code: "temporary-test-code+/=" };
-const callbackFragment = new URLSearchParams({ cloudflare_state: callback.state, cloudflare_code: callback.code });
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status });
 const fetchMock = vi.fn<typeof fetch>();
 let accounts: (typeof account)[];
 let connections: (typeof managed)[];
 let deleteError: string | undefined;
 let replaceError: string | undefined;
-let oauthAvailable: boolean;
-let authorizationUrl: string | undefined;
 
 beforeEach(() => {
 	accounts = [];
 	connections = [];
 	deleteError = undefined;
 	replaceError = undefined;
-	oauthAvailable = false;
-	authorizationUrl = undefined;
-	(window as unknown as HappyDOMWindow).happyDOM.setURL(`${npmOrigin}${settingsPath}`);
-	window.history.replaceState(null, "", settingsPath);
 	AuthStore.set({ token: "test-npm-session", expires: Math.floor(Date.now() / 1000) + 3600 });
 	fetchMock.mockImplementation(async (url, init) => {
 		if (url === connectionsEndpoint && init?.method === "GET") {
-			return json({ connections, managed_available: true, oauth_available: oauthAvailable });
+			return json({ connections, managed_available: true });
 		}
 		if (url === connectionsEndpoint && init?.method === "POST") {
 			const { name, account_id } = JSON.parse(String(init.body));
@@ -75,24 +55,9 @@ beforeEach(() => {
 		if (url === `${connectionsEndpoint}/1/token` && init?.method === "PUT") {
 			if (replaceError) return json({ error: { message: replaceError } }, 400);
 			connections = connections.map((connection) =>
-				connection.id === 1 ? { ...connection, token_configured: true } : connection,
+				connection.id === 1 ? { ...connection, auth_type: "manual", token_configured: true } : connection,
 			);
 			return json(connections.find(({ id }) => id === 1));
-		}
-		if (url === `${oauthEndpoint}/start` && init?.method === "POST" && authorizationUrl) {
-			return json({ authorization_url: authorizationUrl });
-		}
-		if (url === `${oauthEndpoint}/complete` && init?.method === "POST") {
-			expect(window.location.hash).toBe("");
-			return json(oauthSelection);
-		}
-		if (url === `${oauthEndpoint}/connect` && init?.method === "POST") {
-			const { account_id } = JSON.parse(String(init.body));
-			const choice = oauthSelection.accounts.find((account) => account.account_id === account_id);
-			if (!choice) throw new Error("Unexpected account choice");
-			const saved = { ...managed, ...choice, auth_type: "oauth" };
-			connections.push(saved);
-			return json(saved);
 		}
 		if (url === endpoint && init?.method === "GET") {
 			return json({ accounts, named_available: true, quick_available: true });
@@ -121,7 +86,6 @@ afterEach(() => {
 	cleanup();
 	vi.restoreAllMocks();
 	AuthStore.clear();
-	window.history.replaceState(null, "", "/");
 	vi.unstubAllGlobals();
 	fetchMock.mockReset();
 });
@@ -136,17 +100,15 @@ function renderSettings(client = new QueryClient()) {
 	);
 }
 
-function renderSettingsPage(roles = ["admin"]) {
+function renderSettingsPage(roles: string[]) {
 	const client = new QueryClient();
 	client.setQueryData(["user", "me"], { roles, permissions: { proxyHosts: "manage" } });
 	return render(
-		<StrictMode>
-			<QueryClientProvider client={client}>
-				<BrowserRouter>
-					<Settings />
-				</BrowserRouter>
-			</QueryClientProvider>
-		</StrictMode>,
+		<QueryClientProvider client={client}>
+			<MemoryRouter initialEntries={[settingsPath]}>
+				<Settings />
+			</MemoryRouter>
+		</QueryClientProvider>,
 	);
 }
 
@@ -265,9 +227,10 @@ describe("Cloudflare settings", () => {
 	it("adds a manual connection with a masked API token and no environment variable", async () => {
 		const client = new QueryClient();
 		renderSettings(client);
-		await screen.findByText(/OAuth is not configured/);
-		expect(screen.getByRole("button", { name: "Connect to Cloudflare" })).toBeDisabled();
-		fireEvent.click(screen.getByRole("button", { name: "Manual connection" }));
+		const manual = await screen.findByRole("button", { name: "Manual connection" });
+		await waitFor(() => expect(manual).toBeEnabled());
+		expect(screen.queryByRole("button", { name: "Connect to Cloudflare" })).not.toBeInTheDocument();
+		fireEvent.click(manual);
 		const dialog = within(await screen.findByRole("dialog", { name: "Manual connection" }));
 		const token = dialog.getByLabelText("Cloudflare API token");
 		expect(token).toHaveAttribute("type", "password");
@@ -308,18 +271,21 @@ describe("Cloudflare settings", () => {
 		expect(document.body).not.toHaveTextContent(manualApiToken);
 	});
 
-	it("replaces only manual API tokens and clears the input even when replacement fails", async () => {
-		connections = [
-			{ ...managed, tunnel_id: details.tunnel_id, token_configured: false },
-			{ ...managed, id: 2, name: "OAuth account", auth_type: "oauth", account_id: "d".repeat(32) },
-		];
+	it.each(["manual", "oauth"])("replaces credentials on a %s connection", async (authType) => {
+		connections = [{ ...managed, auth_type: authType, tunnel_id: details.tunnel_id, token_configured: false }];
 		replaceError = "Cloudflare denied access to this account.";
 		const client = new QueryClient();
 		renderSettings(client);
 		const replace = await screen.findByRole("button", { name: "Replace API token" });
-		const missingCredentials = "Cloudflare credentials are not configured for this connection.";
+		const missingCredentials =
+			authType === "oauth"
+				? "OAuth sign-in is no longer supported. Replace the API token to manage this connection."
+				: "Cloudflare credentials are not configured for this connection.";
 		expect(screen.getByText(missingCredentials)).toBeVisible();
-		expect(screen.getByRole("heading", { name: "OAuth account" })).toBeVisible();
+		if (authType === "oauth") {
+			expect(screen.getByRole("button", { name: "Refresh domains" })).toBeDisabled();
+			expect(screen.getByRole("button", { name: "Delete" })).toBeDisabled();
+		}
 		fireEvent.click(replace);
 		const dialog = within(await screen.findByRole("dialog", { name: "Replace API token" }));
 		expect(dialog.getByText(/Enter a new token for Managed account/)).toBeVisible();
@@ -345,130 +311,11 @@ describe("Cloudflare settings", () => {
 		expect(screen.queryByText(missingCredentials)).not.toBeInTheDocument();
 		expect(client.getMutationCache().getAll()).toHaveLength(0);
 		expect(client.getQueryData(["cloudflare", "connections"])).toMatchObject({
-			connections: [
-				{ id: 1, tunnelId: details.tunnel_id, tokenConfigured: true },
-				{ id: 2, authType: "oauth" },
-			],
+			connections: [{ id: 1, authType: "manual", tunnelId: details.tunnel_id, tokenConfigured: true }],
 		});
 	});
 
-	it("exchanges a callback once in StrictMode, then connects only the chosen account", async () => {
-		oauthAvailable = true;
-		window.history.replaceState(null, "", `${settingsPath}#${callbackFragment}`);
-		renderSettingsPage();
-
-		const dialog = within(await screen.findByRole("dialog", { name: "Choose an account" }));
-		expect(window.location.hash).toBe("");
-		expect(window.location.search).toBe("?tab=cloudflare");
-		const completion = fetchMock.mock.calls.filter(([url]) => url === `${oauthEndpoint}/complete`);
-		expect(completion).toEqual([
-			[
-				`${oauthEndpoint}/complete`,
-				expect.objectContaining({
-					method: "POST",
-					body: JSON.stringify(callback),
-					headers: expect.objectContaining({ Authorization: "Bearer test-npm-session" }),
-				}),
-			],
-		]);
-		const connect = dialog.getByRole("button", { name: "Connect account" });
-		expect(connect).toBeDisabled();
-		expect(fetchMock.mock.calls.some(([url]) => url === `${oauthEndpoint}/connect`)).toBe(false);
-		const chosen = oauthSelection.accounts[1];
-		fireEvent.change(dialog.getByRole("combobox", { name: "Cloudflare account" }), {
-			target: { value: chosen.account_id },
-		});
-		expect(dialog.getByText(chosen.domains[0].name)).toBeVisible();
-		expect(dialog.queryByText(details.domains[0].name)).not.toBeInTheDocument();
-		fireEvent.click(connect);
-		expect(await screen.findByRole("heading", { name: chosen.name })).toBeInTheDocument();
-		expect(fetchMock).toHaveBeenCalledWith(
-			`${oauthEndpoint}/connect`,
-			expect.objectContaining({
-				method: "POST",
-				body: JSON.stringify({ selection_id: oauthSelection.selection_id, account_id: chosen.account_id }),
-			}),
-		);
-	});
-
-	it.each([
-		{ condition: "the provider returned an error", fragment: "cloudflare_error=1", authenticated: true },
-		{
-			condition: "the callback is malformed",
-			fragment: `${callbackFragment}&cloudflare_state=extra`,
-			authenticated: true,
-		},
-		{ condition: "there is no stored session", fragment: String(callbackFragment), authenticated: false },
-	])("scrubs the callback without exchanging it when $condition", async ({ fragment, authenticated }) => {
-		if (!authenticated) AuthStore.clear();
-		window.history.replaceState(null, "", `${settingsPath}#${fragment}`);
-		renderSettingsPage();
-
-		expect(await screen.findByRole("alert")).toHaveTextContent("Could not complete Cloudflare authorization.");
-		expect(window.location.hash).toBe("");
-		expect(fetchMock.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
-	});
-
-	it.each([
-		{
-			provider: "https://login.example.com",
-			browserOrigin: npmOrigin,
-			callbackUrl: `${npmOrigin}${callbackPath}`,
-			error: "Could not start Cloudflare authorization.",
-		},
-		{
-			provider: "https://dash.cloudflare.com",
-			browserOrigin: npmOrigin,
-			callbackUrl: `https://other-npm.example.com${callbackPath}`,
-			error: "using the same address",
-		},
-		{
-			provider: "https://dash.cloudflare.com",
-			browserOrigin: npmOrigin,
-			callbackUrl: `http://npm.example.com${callbackPath}`,
-			error: "using the same address",
-		},
-		{
-			provider: "https://dash.cloudflare.com",
-			browserOrigin: "http://npm.example.com:81",
-			callbackUrl: `http://npm.example.com:3081${callbackPath}`,
-			error: "using the same address",
-		},
-		{
-			provider: "https://dash.cloudflare.com",
-			browserOrigin: "http://npm.example.com:81",
-			callbackUrl: `http://npm.example.com:81${callbackPath}`,
-			error: null,
-		},
-		{
-			provider: "https://dash.cloudflare.com",
-			browserOrigin: npmOrigin,
-			callbackUrl: `${npmOrigin}${callbackPath}`,
-			error: null,
-		},
-	])(
-		"checks the authorization URL ($provider, $callbackUrl)",
-		async ({ provider, browserOrigin, callbackUrl, error }) => {
-			(window as unknown as HappyDOMWindow).happyDOM.setURL(`${browserOrigin}${settingsPath}`);
-			oauthAvailable = true;
-			authorizationUrl = `${provider}/oauth2/auth?${new URLSearchParams({ redirect_uri: callbackUrl })}`;
-			const assign = vi.spyOn(window.location, "assign").mockImplementation(() => {});
-			renderSettingsPage();
-			const start = screen.getByRole("button", { name: "Connect to Cloudflare" });
-			await waitFor(() => expect(start).toBeEnabled());
-			fireEvent.click(start);
-
-			if (error) {
-				expect(await screen.findByRole("alert")).toHaveTextContent(error);
-				expect(assign).not.toHaveBeenCalled();
-			} else {
-				await waitFor(() => expect(assign).toHaveBeenCalledWith(authorizationUrl));
-			}
-		},
-	);
-
-	it("does not load Cloudflare settings or exchange callbacks for non-admin users", async () => {
-		window.history.replaceState(null, "", `${settingsPath}#${callbackFragment}`);
+	it("does not load Cloudflare settings for non-admin users", async () => {
 		renderSettingsPage([]);
 		expect(await screen.findByRole("alert")).toBeVisible();
 		expect(fetchMock).not.toHaveBeenCalled();

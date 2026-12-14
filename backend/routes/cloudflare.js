@@ -1,6 +1,5 @@
 import express from "express";
 import cloudflare from "../internal/cloudflare.js";
-import { completeOAuth, oauthConfigured, startOAuth } from "../lib/cloudflare-oauth.js";
 import errs from "../lib/error.js";
 import jwtdecode from "../lib/express/jwt-decode.js";
 import apiValidator from "../lib/validator/api.js";
@@ -37,25 +36,6 @@ async function manualInput(path, req) {
 	}
 }
 
-// This is a browser redirect, not an authenticated API call. Exchange happens only
-// after the frontend resumes its authenticated NPM session and submits the state.
-router.get("/oauth/callback", (req, res) => {
-	if (!oauthConfigured()) throw new errs.ConfigurationError("Cloudflare OAuth is not configured on this server.");
-	const { code, state, error } = req.query;
-	let fragment = "cloudflare_error=1";
-	if (
-		error === undefined &&
-		typeof code === "string" &&
-		/^[!-~]{1,2048}$/.test(code) &&
-		typeof state === "string" &&
-		/^[A-Za-z0-9_-]{43}$/.test(state)
-	) {
-		const handoff = new URLSearchParams({ cloudflare_state: state, cloudflare_code: code }).toString();
-		if (handoff.length <= 3000) fragment = handoff;
-	}
-	res.set("Referrer-Policy", "no-referrer").set("Location", `/settings?tab=cloudflare#${fragment}`).status(303).end();
-});
-
 router.use(admin);
 router.get("/connections", async (_, res) => res.send(await cloudflare.connections()));
 router.post("/connections", async (req, res) => {
@@ -76,19 +56,6 @@ router.delete("/connections/:connectionID", async (req, res) => {
 	await cloudflare.deleteConnection(id(req.params.connectionID));
 	res.send({});
 });
-router.post("/oauth/start", async (req, res) => {
-	await input("/oauth/start", req);
-	res.send(await startOAuth(res.locals.token));
-});
-router.post("/oauth/complete", async (req, res) => {
-	if (typeof req.body?.code !== "string" || typeof req.body?.state !== "string") {
-		throw new errs.ValidationError("Invalid Cloudflare OAuth response.");
-	}
-	res.send(await completeOAuth(res.locals.token, await input("/oauth/complete", req)));
-});
-router.post("/oauth/connect", async (req, res) =>
-	res.send(await cloudflare.connectOAuth(res.locals.token, await input("/oauth/connect", req))),
-);
 router.get("/accounts", async (_, res) => res.send(await cloudflare.accounts()));
 router.post("/accounts", async (req, res) =>
 	res.status(201).send(await cloudflare.saveAccount(await input("/accounts", req))),

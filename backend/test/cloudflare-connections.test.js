@@ -87,6 +87,25 @@ async function setup(t, overrides = {}) {
 
 const loadManual = async (service) => service.loadConnection((await service.addManualConnection(input)).id);
 
+async function seedLegacyOAuthConnection(database) {
+	const row = {
+		id: 1,
+		...input,
+		auth_type: "oauth",
+		domains: JSON.stringify([zone]),
+		tunnel_name: `npm-${otherTunnel}`,
+		tunnel_id: tunnelId,
+		api_credential: await sealCredential(
+			{ access_token: "unit_oauth", refresh_token: "unit_rotate", expires_at: null },
+			`oauth:${accountId}`,
+		),
+		connector_credential: await sealCredential(connectorCredential, `connector:${accountId}:${tunnelId}`),
+	};
+	await database("cloudflare_connection").insert(row);
+	await database("cloudflare_publication").insert({ ...publication, connection_id: row.id });
+	return row;
+}
+
 test("the migration preserves legacy references and guards rollback while managed connections exist", async (t) => {
 	const database = await sqlite(t);
 	await database("cloudflare_account").insert({
@@ -251,6 +270,8 @@ test("rejected manual replacements leave the previous token and zone data unchan
 	assert.equal(management.mock.callCount(), 0);
 
 	const replacement = { api_token: "unit_new_manual" };
+	remote.zones = [];
+	await assert.rejects(service.replaceManualToken(row.id, replacement), /No Cloudflare DNS zones/);
 	remote.zones = [{ ...providerZone, account_id: alternateId }];
 	await assert.rejects(service.replaceManualToken(row.id, replacement), /invalid zones/);
 	assert.deepEqual(await service.loadConnection(row.id), row);
@@ -261,16 +282,6 @@ test("rejected manual replacements leave the previous token and zone data unchan
 	await assert.rejects(service.replaceManualToken(row.id, replacement), {
 		message: "Could not update the saved Cloudflare connection.",
 	});
-	assert.deepEqual(await service.loadConnection(row.id), row);
-});
-
-test("a manual token cannot replace an OAuth grant", async (t) => {
-	const { service, management } = await setup(t);
-	const view = await service.saveOAuthConnection(input, { access_token: "unit_oauth" });
-	const row = await service.loadConnection(view.id);
-	management.mock.resetCalls();
-	await assert.rejects(service.replaceManualToken(row.id, { api_token: "unit_manual" }), /only be replaced/);
-	assert.equal(management.mock.callCount(), 0);
 	assert.deepEqual(await service.loadConnection(row.id), row);
 });
 
@@ -350,75 +361,92 @@ test("zone refresh and live verification cannot replace or silently invalidate a
 	assert.equal((await database("cloudflare_publication").first()).connection_id, row.id);
 });
 
-test("OAuth refresh serializes rotation and reconnect preserves the tunnel, connector, and publications", async (t) => {
-	let now = 0;
-	const grant = { access_token: "unit_oauth", refresh_token: "unit_rotate", expires_at: 100 };
-	const nextGrant = { access_token: "unit_refreshed", refresh_token: "unit_rotated", expires_at: 300 };
-	const refreshGrant = t.mock.fn(async () => nextGrant);
-	const { service, database, remote, client } = await setup(t, { refreshGrant, now: () => now });
-	remote.zones = [];
-	await assert.rejects(service.saveOAuthConnection(input, grant), /No Cloudflare DNS zones/);
-	remote.zones = [providerZone];
-	const view = await service.saveOAuthConnection(input, grant);
-	assert.deepEqual(view, {
-		...input,
-		id: 1,
-		auth_type: "oauth",
-		domains: [zone],
-		tunnel_id: null,
-		token_configured: true,
-	});
+test("legacy OAuth connections are readable and usable by the connector but not for management", async (t) => {
+	const open = t.mock.fn(openCredential);
+	const { service, database, management } = await setup(t, { open });
+	const row = await seedLegacyOAuthConnection(database);
+	const originalPublication = await database("cloudflare_publication").first();
+	const loaded = await service.loadConnection(row.id);
+	assert.deepEqual(loaded, { ...row, domains: [zone] });
+	assert.deepEqual(await service.listConnections(), [
+		{ ...input, id: row.id, auth_type: "oauth", domains: [zone], tunnel_id: tunnelId, token_configured: false },
+	]);
 	await assert.rejects(service.addManualConnection(input), /already exists/);
-	const row = await service.ensureTunnel(await service.loadConnection(view.id));
-	assert(!row.api_credential.includes(grant.refresh_token));
-	await database("cloudflare_publication").insert({ ...publication, connection_id: row.id });
-	now = 100;
-	const profiles = await Promise.all([service.connectionProfile(row), service.connectionProfile(row)]);
-	assert.deepEqual(
-		profiles,
-		Array(2).fill({ account_id: accountId, tunnel_id: tunnelId, token: nextGrant.access_token }),
-	);
-	assert.equal(refreshGrant.mock.callCount(), 1);
-	const rotated = await service.loadConnection(row.id);
-	assert.deepEqual(await openCredential(rotated.api_credential, `oauth:${accountId}`), nextGrant);
 
-	remote.zones = [];
-	const replacement = { access_token: "unit_reauthorized", refresh_token: null, expires_at: null };
-	const reconnected = await service.saveOAuthConnection({ ...input, name: "Reconnected" }, replacement);
-	assert.deepEqual(reconnected, { ...view, name: "Reconnected", domains: [], tunnel_id: tunnelId });
-	assert.equal((await service.connectionProfile(row)).token, replacement.access_token);
-	assert.equal((await service.loadConnection(row.id)).connector_credential, row.connector_credential);
-	assert.equal((await database("cloudflare_publication").first()).connection_id, row.id);
-	assert.equal(client.createTunnel.mock.callCount(), 1);
+	const replacementRequired = /Replace API token/;
+	await assert.rejects(service.refreshConnection(row.id), replacementRequired);
+	await assert.rejects(service.connectionProfile(loaded), replacementRequired);
+	await assert.rejects(service.verifyConnectionZone(loaded, zone), replacementRequired);
+	await assert.rejects(service.ensureTunnel(loaded), replacementRequired);
+	assert.equal(open.mock.callCount(), 0);
+	assert.equal(await service.connectorToken(loaded), connectorCredential);
+	assert.equal(open.mock.callCount(), 1);
+	assert.equal(management.mock.callCount(), 0);
+	assert.deepEqual(await database("cloudflare_connection").first(), row);
+	assert.deepEqual(await database("cloudflare_publication").first(), originalPublication);
 });
 
-test("failed OAuth refresh and failed writes preserve the saved grant without leaking DB details", async (t) => {
-	let now = 0;
-	const grant = { access_token: "unit_oauth", refresh_token: "unit_rotate", expires_at: 100 };
-	const refreshGrant = t.mock.fn(async () => {
-		throw new Error("Cloudflare OAuth refresh failed");
+test("failed token conversion preserves the legacy OAuth connection and publication", async (t) => {
+	const { service, database, client, remote, management } = await setup(t);
+	const row = await seedLegacyOAuthConnection(database);
+	const originalPublication = await database("cloudflare_publication").first();
+	await assert.rejects(service.replaceManualToken(row.id, {}), /Invalid Cloudflare API token/);
+	assert.equal(management.mock.callCount(), 0);
+
+	const replacement = { api_token: "unit_new_manual" };
+	remote.zones = [];
+	client.verifyAccount.mock.mockImplementationOnce(async () => {
+		throw new Error("Cloudflare denied account access");
 	});
-	const { service, database } = await setup(t, { refreshGrant, now: () => now });
-	const view = await service.saveOAuthConnection(input, grant);
-	const row = await service.loadConnection(view.id);
-	now = 100;
-	await assert.rejects(service.refreshConnection(row.id), /OAuth refresh failed/);
-	assert.deepEqual(await service.loadConnection(row.id), row);
-	await database.raw(`CREATE TRIGGER reject_grant BEFORE UPDATE OF api_credential ON cloudflare_connection
+	await assert.rejects(service.replaceManualToken(row.id, replacement), /Cloudflare denied account access/);
+	assert.equal(client.listZones.mock.callCount(), 0);
+	assert.deepEqual(await database("cloudflare_connection").first(), row);
+
+	remote.zones = [{ ...providerZone, account_id: alternateId }];
+	await assert.rejects(service.replaceManualToken(row.id, replacement), /invalid zones/);
+	assert.deepEqual(await database("cloudflare_connection").first(), row);
+
+	remote.zones = [providerZone];
+	await database.raw(`CREATE TRIGGER reject_conversion BEFORE UPDATE OF api_credential ON cloudflare_connection
 		BEGIN SELECT RAISE(ABORT, 'private database details'); END`);
-	await assert.rejects(service.saveOAuthConnection(input, { ...grant, access_token: "unit_reconnect" }), {
+	await assert.rejects(service.replaceManualToken(row.id, replacement), {
 		message: "Could not update the saved Cloudflare connection.",
 	});
-	assert.deepEqual(await service.loadConnection(row.id), row);
+	assert.deepEqual(await database("cloudflare_connection").first(), row);
+	assert.deepEqual(await database("cloudflare_publication").first(), originalPublication);
 });
 
-test("OAuth authorization cannot replace a manual connection", async (t) => {
-	const { service, management } = await setup(t);
-	const row = await loadManual(service);
-	management.mock.resetCalls();
-	await assert.rejects(service.saveOAuthConnection(input, { access_token: "unit_oauth" }), /Only an existing OAuth/);
-	assert.equal(management.mock.callCount(), 0);
-	assert.deepEqual(await service.loadConnection(row.id), row);
+test("legacy OAuth conversion with no visible zones preserves the tunnel and publication", async (t) => {
+	const { service, database, remote, client, management } = await setup(t);
+	const row = await seedLegacyOAuthConnection(database);
+	const originalPublication = await database("cloudflare_publication").first();
+	remote.zones = [];
+	const apiToken = "unit_new_manual";
+	const view = await service.replaceManualToken(row.id, { api_token: apiToken });
+	assert.deepEqual(view, {
+		...input,
+		id: row.id,
+		auth_type: "manual",
+		domains: [],
+		tunnel_id: tunnelId,
+		token_configured: true,
+	});
+	assert.deepEqual(await service.listConnections(), [view]);
+	const saved = await database("cloudflare_connection").first();
+	assert.deepEqual(saved, { ...row, domains: "[]", auth_type: "manual", api_credential: saved.api_credential });
+	assert.equal(await openCredential(saved.api_credential, `manual:${accountId}`), apiToken);
+	const profile = await service.connectionProfile(row);
+	assert.deepEqual(profile, { account_id: accountId, tunnel_id: tunnelId, token: apiToken });
+	assert.equal(await service.connectorToken(row), connectorCredential);
+	assert.deepEqual(await database("cloudflare_publication").first(), originalPublication);
+	assert.equal(management.mock.callCount(), 1);
+	assert.deepEqual(management.mock.calls[0].arguments, [apiToken]);
+	assert.deepEqual(client.verifyAccount.mock.calls[0].arguments, [accountId]);
+	assert.deepEqual(client.listZones.mock.calls[0].arguments, [accountId]);
+	assert.equal(client.findTunnel.mock.callCount(), 0);
+	assert.equal(client.createTunnel.mock.callCount(), 0);
+	assert.equal(client.tunnelToken.mock.callCount(), 0);
+	assert.equal(client.deleteTunnel.mock.callCount(), 0);
 });
 
 test("disconnect guards local and remote ownership before stopping and deleting a tunnel", async (t) => {

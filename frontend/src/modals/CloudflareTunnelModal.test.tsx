@@ -86,7 +86,7 @@ beforeEach(() => {
 	fetchMock.mockImplementation(async (url, init) => {
 		if (url === "/api/cloudflare/accounts" && init?.method === "GET") return json(settings);
 		if (url === "/api/cloudflare/connections" && init?.method === "GET") {
-			return json({ ...managedSettings, oauth_available: false });
+			return json(managedSettings);
 		}
 		if (url === hostEndpoint && init?.method === "GET") {
 			return publicationsError ? json({ error: { message: "State lookup failed." } }, 503) : json(publications);

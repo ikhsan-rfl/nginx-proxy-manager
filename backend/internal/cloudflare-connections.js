@@ -9,7 +9,6 @@ import {
 } from "../lib/cloudflare.js";
 import { openCredential, sealCredential } from "../lib/cloudflare-credentials.js";
 import { withCloudflareLock } from "../lib/cloudflare-lock.js";
-import { refreshOAuthGrant } from "../lib/cloudflare-oauth.js";
 import errs from "../lib/error.js";
 
 const TUNNEL_NAME = /^npm-[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
@@ -21,7 +20,6 @@ const validName = (name) => typeof name === "string" && name.trim().length > 0 &
 const validId = (id) => Number.isInteger(id) && id > 0 && id <= 2147483647;
 const validSealed = (value) => typeof value === "string" && value.length > 0;
 const manualContext = (accountId) => `manual:${accountId}`;
-const oauthContext = (accountId) => `oauth:${accountId}`;
 const connectorContext = (row) => `connector:${row.account_id}:${row.tunnel_id}`;
 const identity = ({ id, account_id, tunnel_name }) => ({ id, account_id, tunnel_name });
 
@@ -75,18 +73,6 @@ function decode(row) {
 	throw new errs.ConfigurationError("The saved Cloudflare connection is invalid.");
 }
 
-function checkedGrant(value) {
-	const { access_token, refresh_token = null, expires_at = null } = value ?? {};
-	if (
-		!validBearerToken(access_token) ||
-		(refresh_token !== null && (!validToken(refresh_token) || /[^ -~]/.test(refresh_token))) ||
-		(expires_at !== null && (!Number.isSafeInteger(expires_at) || expires_at < 0))
-	) {
-		throw new errs.ConfigurationError("Invalid Cloudflare OAuth authorization. Reconnect the account and retry.");
-	}
-	return { access_token, refresh_token, expires_at };
-}
-
 function checkedManualToken(token) {
 	if (!validBearerToken(token)) throw new errs.ValidationError("Invalid Cloudflare API token.");
 	return token;
@@ -111,7 +97,7 @@ const publicView = (row) => ({
 	auth_type: row.auth_type,
 	domains: row.domains,
 	tunnel_id: row.tunnel_id,
-	token_configured: Boolean(row.api_credential || (row.auth_type === "manual" && manualEnvToken(row.account_id))),
+	token_configured: row.auth_type === "manual" && Boolean(row.api_credential || manualEnvToken(row.account_id)),
 });
 
 async function write(query) {
@@ -166,8 +152,6 @@ function createConnectionService({
 	management = cloudflareManagement,
 	seal = sealCredential,
 	open = openCredential,
-	refreshGrant = refreshOAuthGrant,
-	now = Date.now,
 } = {}) {
 	const connections = () => getDb()("cloudflare_connection");
 
@@ -178,8 +162,8 @@ function createConnectionService({
 		return decode(row);
 	}
 
-	// Reads that may refresh or backfill credentials share the same per-row lock
-	// as reauthorization and deletion. Always reread under the lock.
+	// Connector backfills and token replacements share the per-row lock with deletion.
+	// Always reread under the lock.
 	async function withConnection(id, operation) {
 		if (!validId(id)) throw new errs.ItemNotFoundError();
 		return withCloudflareLock(`cloudflare-connection:${id}`, async () => operation(await loadConnection(id)));
@@ -198,11 +182,11 @@ function createConnectionService({
 		}
 	}
 
-	async function insertConnection(input, authType, domains, apiCredential = null) {
+	async function insertConnection(input, domains, apiCredential) {
 		await write(
 			connections().insert({
 				...input,
-				auth_type: authType,
+				auth_type: "manual",
 				domains: JSON.stringify(domains),
 				tunnel_name: `npm-${randomUUID()}`,
 				api_credential: apiCredential,
@@ -212,39 +196,17 @@ function createConnectionService({
 	}
 
 	async function accessToken(row) {
-		if (row.auth_type === "manual") {
-			if (row.api_credential === null) return requireManualEnvToken(row.account_id);
-			const token = await open(row.api_credential, manualContext(row.account_id));
-			if (!validBearerToken(token)) {
-				throw new errs.ConfigurationError("The saved Cloudflare API token is invalid. Replace it and retry.");
-			}
-			return token;
-		}
-		if (!row.api_credential) {
+		if (row.auth_type !== "manual") {
 			throw new errs.ConfigurationError(
-				"Cloudflare OAuth authorization is missing. Reconnect the account and retry.",
+				"Cloudflare OAuth is no longer supported. Use Replace API token on this connection and retry.",
 			);
 		}
-		const context = oauthContext(row.account_id);
-		const grant = checkedGrant(await open(row.api_credential, context));
-		if (grant.expires_at === null || grant.expires_at > now()) return grant.access_token;
-		if (!grant.refresh_token) {
-			throw new errs.ConfigurationError(
-				"Cloudflare OAuth authorization expired. Reconnect the account and retry.",
-			);
+		if (row.api_credential === null) return requireManualEnvToken(row.account_id);
+		const token = await open(row.api_credential, manualContext(row.account_id));
+		if (!validBearerToken(token)) {
+			throw new errs.ConfigurationError("The saved Cloudflare API token is invalid. Replace it and retry.");
 		}
-		const refreshed = checkedGrant(await refreshGrant(grant));
-		if (refreshed.expires_at !== null && refreshed.expires_at <= now()) {
-			throw new errs.ConfigurationError(
-				"Cloudflare OAuth authorization expired. Reconnect the account and retry.",
-			);
-		}
-		await updateConnection(
-			row,
-			{ api_credential: await seal(refreshed, context) },
-			{ auth_type: "oauth", api_credential: row.api_credential },
-		);
-		return refreshed.access_token;
+		return token;
 	}
 
 	async function fetchConnectorToken(row, client) {
@@ -272,51 +234,22 @@ function createConnectionService({
 			api_token === undefined ? requireManualEnvToken(profile.account_id) : checkedManualToken(api_token);
 		const domains = await discoverDomains(management(token), profile.account_id);
 		const apiCredential = api_token === undefined ? null : await seal(token, manualContext(profile.account_id));
-		return insertConnection(profile, "manual", domains, apiCredential);
+		return insertConnection(profile, domains, apiCredential);
 	}
 
 	function replaceManualToken(id, input) {
 		return withConnection(id, async (row) => {
-			if (row.auth_type !== "manual") {
-				throw new errs.ValidationError("API tokens can only be replaced for manual Cloudflare connections.");
-			}
 			const token = checkedManualToken(input?.api_token);
-			const domains = await discoverDomains(management(token), row.account_id);
+			// Restore cleanup access for legacy connections even if their zones were removed.
+			const domains = await discoverDomains(management(token), row.account_id, row.auth_type === "oauth");
 			const apiCredential = await seal(token, manualContext(row.account_id));
 			await updateConnection(
 				row,
-				{ domains: JSON.stringify(domains), api_credential: apiCredential },
-				{ auth_type: "manual", api_credential: row.api_credential },
+				{ auth_type: "manual", api_credential: apiCredential, domains: JSON.stringify(domains) },
+				{ auth_type: row.auth_type, api_credential: row.api_credential },
 			);
-			return publicView({ ...row, domains, api_credential: apiCredential });
+			return publicView({ ...row, auth_type: "manual", domains, api_credential: apiCredential });
 		});
-	}
-
-	async function saveOAuthConnection(input, value) {
-		const profile = checkedInput(input);
-		const accountId = profile.account_id;
-		const existing = await connections().where({ account_id: accountId }).first("id");
-		const save = async (row) => {
-			if (row && (row.account_id !== accountId || row.auth_type !== "oauth")) {
-				throw new errs.ValidationError(
-					"Only an existing OAuth connection for this account can be reauthorized.",
-				);
-			}
-			const grant = checkedGrant(value);
-			const client = management(grant.access_token);
-			// A reconnect can restore tunnel cleanup even if a zone has been removed.
-			const domains = await discoverDomains(client, accountId, Boolean(row));
-			if (row?.tunnel_id) await findTunnel(client, row);
-			const apiCredential = await seal(grant, oauthContext(accountId));
-			if (!row) return insertConnection(profile, "oauth", domains, apiCredential);
-			await updateConnection(
-				row,
-				{ name: profile.name, domains: JSON.stringify(domains), api_credential: apiCredential },
-				{ auth_type: "oauth", api_credential: row.api_credential },
-			);
-			return publicView({ ...row, name: profile.name, domains, api_credential: apiCredential });
-		};
-		return existing ? withConnection(existing.id, save) : save(null);
 	}
 
 	function refreshConnection(id) {
@@ -367,7 +300,6 @@ function createConnectionService({
 				await updateConnection(row, { tunnel_id: tunnelId }, { tunnel_id: null });
 			}
 			if (row.connector_credential === null) await fetchConnectorToken({ ...row, tunnel_id: tunnelId }, client);
-			// An expired OAuth grant may have been replaced on disk by accessToken().
 			return loadConnection(row.id);
 		});
 	}
@@ -411,7 +343,6 @@ function createConnectionService({
 		loadConnection,
 		refreshConnection,
 		replaceManualToken,
-		saveOAuthConnection,
 		verifyConnectionZone,
 	};
 }
@@ -426,7 +357,6 @@ const {
 	loadConnection,
 	refreshConnection,
 	replaceManualToken,
-	saveOAuthConnection,
 	verifyConnectionZone,
 } = createConnectionService();
 
@@ -441,6 +371,5 @@ export {
 	loadConnection,
 	refreshConnection,
 	replaceManualToken,
-	saveOAuthConnection,
 	verifyConnectionZone,
 };

@@ -189,6 +189,7 @@
 					"$ref": "#/$defs/managed_account_id"
 				},
 				"auth_type": {
+					"description": "An older OAuth connection remains visible until an API token converts it to manual",
 					"type": "string",
 					"enum": [
 						"manual",
@@ -227,18 +228,6 @@
 				"token_configured"
 			],
 			"additionalProperties": false
-		},
-		"oauth_flow_id": {
-			"description": "Unpadded base64url encoding of 32 random bytes",
-			"type": "string",
-			"pattern": "^[A-Za-z0-9_-]{43}$"
-		},
-		"oauth_code": {
-			"description": "Opaque Cloudflare authorization code containing only visible ASCII (no spaces)",
-			"type": "string",
-			"minLength": 1,
-			"maxLength": 2048,
-			"pattern": "^[\\x21-\\x7E]+$"
 		},
 		"publication": {
 			"type": "object",

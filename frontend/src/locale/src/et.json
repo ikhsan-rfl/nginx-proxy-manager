@@ -311,9 +311,6 @@
 	"cloudflare.connect-account": {
 		"defaultMessage": "Ühenda konto"
 	},
-	"cloudflare.connect-to-cloudflare": {
-		"defaultMessage": "Ühenda Cloudflare’iga"
-	},
 	"cloudflare.connection-credentials-unavailable": {
 		"defaultMessage": "Selle ühenduse Cloudflare’i pääsuandmed ei ole seadistatud."
 	},
@@ -407,6 +404,9 @@
 	"cloudflare.invalid-zone-id": {
 		"defaultMessage": "Sisesta domeeni {domain} tsooni ID, mis koosneb 32 kuueteistkümnendsüsteemi märgist."
 	},
+	"cloudflare.legacy-oauth-token": {
+		"defaultMessage": "OAuthi sisselogimist enam ei toetata. Selle ühenduse haldamiseks asenda API-pääsuluba."
+	},
 	"cloudflare.managed-unavailable": {
 		"defaultMessage": "Selles serveris ei saa hallatavate tunnelite kaudu avaldada. Kontrolli, et nimega tunnelid on lubatud ja cloudflared on paigaldatud."
 	},
@@ -448,30 +448,6 @@
 	},
 	"cloudflare.oauth": {
 		"defaultMessage": "OAuth-ühendus"
-	},
-	"cloudflare.oauth-account-option": {
-		"defaultMessage": "{name} (konto ID: {accountId})"
-	},
-	"cloudflare.oauth-complete-failed": {
-		"defaultMessage": "Cloudflare’i volitamise lõpuleviimine ebaõnnestus. Alusta uuesti ning kontrolli kontot ja OAuthi õigusi."
-	},
-	"cloudflare.oauth-no-accounts": {
-		"defaultMessage": "Sobivaid Cloudflare’i kontosid ei leitud. Kontrolli kontot ja OAuthi õigusi."
-	},
-	"cloudflare.oauth-origin": {
-		"defaultMessage": "Ava Nginx Proxy Manager samal aadressil, mis on määratud Cloudflare’i OAuthi tagasisuunamisel, ja proovi uuesti."
-	},
-	"cloudflare.oauth-restart": {
-		"defaultMessage": "Uuesti proovimiseks sulge see aken ja ühenda Cloudflare’iga uuesti."
-	},
-	"cloudflare.oauth-selection-help": {
-		"defaultMessage": "Vali Cloudflare’i konto ja vaata üle selle DNS-tsoonid. Ühendamine ei avalda domeeni."
-	},
-	"cloudflare.oauth-start-failed": {
-		"defaultMessage": "Cloudflare’i volitamise alustamine ebaõnnestus. Kontrolli serveri OAuthi seadistust ja proovi uuesti."
-	},
-	"cloudflare.oauth-unavailable": {
-		"defaultMessage": "OAuth ei ole selles serveris seadistatud. Saad siiski käsitsi ühenduda, sisestades Cloudflare’i API-pääsuloa."
 	},
 	"cloudflare.open-settings": {
 		"defaultMessage": "Ava Cloudflare’i seaded"

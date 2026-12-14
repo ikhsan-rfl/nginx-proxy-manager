@@ -44,22 +44,6 @@ export interface CloudflareConnection extends CloudflareConnectionInput {
 export interface CloudflareConnections {
 	connections: CloudflareConnection[];
 	managedAvailable: boolean;
-	oauthAvailable: boolean;
-}
-
-export interface CloudflareOAuthSelection {
-	selectionId: string;
-	accounts: (CloudflareConnectionInput & { domains: CloudflareDomain[] })[];
-}
-
-interface CloudflareOAuthCallback {
-	state: string;
-	code: string;
-}
-
-interface CloudflareOAuthConnectInput {
-	selectionId: string;
-	accountId: string;
 }
 
 export interface CloudflarePublication {
@@ -84,7 +68,6 @@ export interface CloudflarePublicationInput {
 
 const accountsUrl = "/cloudflare/accounts";
 const connectionsUrl = "/cloudflare/connections";
-const oauthUrl = "/cloudflare/oauth";
 const hostUrl = (hostId: number) => `/cloudflare/hosts/${hostId}`;
 
 export async function getCloudflareAccounts(): Promise<CloudflareSettings> {
@@ -125,24 +108,6 @@ export async function refreshCloudflareConnection(id: number): Promise<Cloudflar
 
 export async function deleteCloudflareConnection(id: number): Promise<void> {
 	await api.del({ url: `${connectionsUrl}/${id}` });
-}
-
-export async function startCloudflareOAuth(): Promise<{ authorizationUrl: string }> {
-	return api.post({ url: `${oauthUrl}/start`, data: {} });
-}
-
-export async function completeCloudflareOAuth({
-	state,
-	code,
-}: CloudflareOAuthCallback): Promise<CloudflareOAuthSelection> {
-	return api.post({ url: `${oauthUrl}/complete`, data: { state, code } });
-}
-
-export async function connectCloudflareOAuth({
-	selectionId,
-	accountId,
-}: CloudflareOAuthConnectInput): Promise<CloudflareConnection> {
-	return api.post({ url: `${oauthUrl}/connect`, data: { selectionId, accountId } });
 }
 
 export async function getCloudflarePublications(hostId: number): Promise<CloudflarePublications> {
