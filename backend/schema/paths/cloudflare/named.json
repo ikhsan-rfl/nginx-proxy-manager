@@ -1,0 +1,136 @@
+{
+	"parameters": [
+		{
+			"name": "hostID",
+			"in": "path",
+			"required": true,
+			"schema": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 2147483647
+			}
+		}
+	],
+	"post": {
+		"operationId": "publishCloudflareDomain",
+		"summary": "Publish an existing Proxy Host hostname on a named tunnel",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"201": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "../../components/cloudflare.json#/$defs/publication"
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input, conflict, or connector/API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Not found"
+			}
+		},
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"oneOf": [
+							{
+								"type": "object",
+								"properties": {
+									"account_id": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 2147483647
+									},
+									"hostname": {
+										"type": "string",
+										"minLength": 3,
+										"maxLength": 254
+									}
+								},
+								"required": [
+									"account_id",
+									"hostname"
+								],
+								"additionalProperties": false
+							},
+							{
+								"type": "object",
+								"properties": {
+									"connection_id": {
+										"$ref": "../../components/cloudflare.json#/$defs/connection_id"
+									},
+									"hostname": {
+										"type": "string",
+										"minLength": 3,
+										"maxLength": 254
+									}
+								},
+								"required": [
+									"connection_id",
+									"hostname"
+								],
+								"additionalProperties": false
+							}
+						]
+					}
+				}
+			}
+		}
+	},
+	"delete": {
+		"operationId": "unpublishCloudflareDomain",
+		"summary": "Stop routing and remove NPM-owned Cloudflare records",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"properties": {},
+							"required": [],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input, conflict, or connector/API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Not found"
+			}
+		}
+	}
+}

@@ -2,6 +2,7 @@
 
 import app from "./app.js";
 import internalCertificate from "./internal/certificate.js";
+import cloudflare from "./internal/cloudflare.js";
 import internalIpRanges from "./internal/ip_ranges.js";
 import { global as logger } from "./logger.js";
 import { migrateUp } from "./migrate.js";
@@ -14,6 +15,11 @@ async function appStart() {
 	return migrateUp()
 		.then(setup)
 		.then(getCompiledSchema)
+		.then(() =>
+			cloudflare
+				.reconcile()
+				.catch((err) => logger.error("Cloudflare ingress could not be reconciled:", err.message)),
+		)
 		.then(() => {
 			if (!IP_RANGES_FETCH_ENABLED) {
 				logger.info("IP Ranges fetch is disabled by environment variable");
@@ -35,7 +41,10 @@ async function appStart() {
 
 				process.on("SIGTERM", () => {
 					logger.info(`PID ${process.pid} received SIGTERM`);
-					server.close(() => {
+					server.close(async () => {
+						await cloudflare
+							.shutdown()
+							.catch(() => logger.warn("Could not stop all managed Cloudflare connectors."));
 						logger.info("Stopping.");
 						process.exit(0);
 					});

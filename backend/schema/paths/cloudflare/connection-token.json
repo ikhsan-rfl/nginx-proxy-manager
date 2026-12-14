@@ -1,0 +1,66 @@
+{
+	"parameters": [
+		{
+			"name": "connectionID",
+			"in": "path",
+			"required": true,
+			"schema": {
+				"$ref": "../../components/cloudflare.json#/$defs/connection_id"
+			}
+		}
+	],
+	"put": {
+		"operationId": "replaceCloudflareConnectionToken",
+		"summary": "Set or replace the API token for a managed connection",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Token updated without modifying the tunnel or its publications; older OAuth connections become manual",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "../../components/cloudflare.json#/$defs/connection"
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input or Cloudflare API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Connection not found"
+			}
+		},
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"properties": {
+							"api_token": {
+								"$ref": "../../components/cloudflare.json#/$defs/api_token"
+							}
+						},
+						"required": [
+							"api_token"
+						],
+						"additionalProperties": false
+					}
+				}
+			}
+		}
+	}
+}

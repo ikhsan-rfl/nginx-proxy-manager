@@ -4,6 +4,8 @@ outline: deep
 
 # Advanced Configuration
 
+[Publish Proxy Hosts through Cloudflare](./cloudflare-tunnels.md) with a named domain or a temporary URL.
+
 ## Running processes as a user/group
 
 By default, the services (nginx etc) will run as `root` user inside the docker container.

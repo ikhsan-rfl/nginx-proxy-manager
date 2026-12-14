@@ -1,0 +1,322 @@
+{
+	"$defs": {
+		"account_input": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				},
+				"account_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{32}$"
+				},
+				"tunnel_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
+				},
+				"token_environment": {
+					"type": "string",
+					"pattern": "^CLOUDFLARE_API_TOKEN_[A-Z0-9_]{1,48}$"
+				},
+				"domains": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 25,
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 3,
+								"maxLength": 254
+							},
+							"zone_id": {
+								"type": "string",
+								"pattern": "^[a-f0-9]{32}$"
+							}
+						},
+						"required": [
+							"name",
+							"zone_id"
+						],
+						"additionalProperties": false
+					}
+				}
+			},
+			"required": [
+				"name",
+				"account_id",
+				"tunnel_id",
+				"token_environment",
+				"domains"
+			],
+			"additionalProperties": false
+		},
+		"account": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"type": "integer",
+					"minimum": 1,
+					"maximum": 2147483647
+				},
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				},
+				"account_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{32}$"
+				},
+				"tunnel_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$"
+				},
+				"token_environment": {
+					"type": "string",
+					"pattern": "^CLOUDFLARE_API_TOKEN_[A-Z0-9_]{1,48}$"
+				},
+				"domains": {
+					"type": "array",
+					"minItems": 1,
+					"maxItems": 25,
+					"items": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string",
+								"minLength": 3,
+								"maxLength": 254
+							},
+							"zone_id": {
+								"type": "string",
+								"pattern": "^[a-f0-9]{32}$"
+							}
+						},
+						"required": [
+							"name",
+							"zone_id"
+						],
+						"additionalProperties": false
+					}
+				},
+				"token_configured": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"account_id",
+				"tunnel_id",
+				"token_environment",
+				"domains",
+				"token_configured"
+			],
+			"additionalProperties": false
+		},
+		"connection_id": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 2147483647
+		},
+		"managed_account_id": {
+			"type": "string",
+			"pattern": "^[a-f0-9]{32}$"
+		},
+		"managed_domain": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 3,
+					"maxLength": 254
+				},
+				"zone_id": {
+					"type": "string",
+					"pattern": "^[a-f0-9]{32}$"
+				}
+			},
+			"required": [
+				"name",
+				"zone_id"
+			],
+			"additionalProperties": false
+		},
+		"api_token": {
+			"type": "string",
+			"minLength": 1,
+			"maxLength": 8192,
+			"pattern": "^[A-Za-z0-9._~+/-]+=*$",
+			"writeOnly": true
+		},
+		"connection_input": {
+			"type": "object",
+			"properties": {
+				"name": {
+					"type": "string",
+					"minLength": 1,
+					"maxLength": 80
+				},
+				"account_id": {
+					"type": "string",
+					"pattern": "^[a-fA-F0-9]{32}$"
+				},
+				"api_token": {
+					"description": "Stored encrypted when supplied. Omit to use the legacy server environment variable.",
+					"$ref": "#/$defs/api_token"
+				}
+			},
+			"required": [
+				"name",
+				"account_id"
+			],
+			"additionalProperties": false
+		},
+		"connection": {
+			"type": "object",
+			"properties": {
+				"id": {
+					"$ref": "#/$defs/connection_id"
+				},
+				"name": {
+					"type": "string"
+				},
+				"account_id": {
+					"$ref": "#/$defs/managed_account_id"
+				},
+				"auth_type": {
+					"description": "An older OAuth connection remains visible until an API token converts it to manual",
+					"type": "string",
+					"enum": [
+						"manual",
+						"oauth"
+					]
+				},
+				"domains": {
+					"type": "array",
+					"items": {
+						"$ref": "#/$defs/managed_domain"
+					}
+				},
+				"tunnel_id": {
+					"anyOf": [
+						{
+							"type": "string",
+							"format": "uuid",
+							"pattern": "^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$"
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"token_configured": {
+					"type": "boolean"
+				}
+			},
+			"required": [
+				"id",
+				"name",
+				"account_id",
+				"auth_type",
+				"domains",
+				"tunnel_id",
+				"token_configured"
+			],
+			"additionalProperties": false
+		},
+		"publication": {
+			"type": "object",
+			"properties": {
+				"hostname": {
+					"anyOf": [
+						{
+							"type": "string",
+							"minLength": 3,
+							"maxLength": 254
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"account_id": {
+					"anyOf": [
+						{
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 2147483647
+						},
+						{
+							"type": "null"
+						}
+					]
+				},
+				"connection_id": {
+					"description": "Present only for named publications using a managed connection",
+					"$ref": "#/$defs/connection_id"
+				},
+				"connector_status": {
+					"description": "Connector status for a managed connection",
+					"type": "string",
+					"enum": [
+						"connecting",
+						"connected",
+						"offline"
+					]
+				},
+				"status": {
+					"type": "string",
+					"enum": [
+						"pending",
+						"active",
+						"cleanup_required"
+					]
+				},
+				"expires_on": {
+					"anyOf": [
+						{
+							"type": "string",
+							"format": "date-time"
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			},
+			"required": [
+				"hostname",
+				"account_id",
+				"status",
+				"expires_on"
+			],
+			"if": {
+				"anyOf": [
+					{
+						"required": [
+							"connection_id"
+						]
+					},
+					{
+						"required": [
+							"connector_status"
+						]
+					}
+				]
+			},
+			"then": {
+				"properties": {
+					"account_id": {
+						"type": "null"
+					}
+				}
+			},
+			"additionalProperties": false
+		}
+	}
+}

@@ -1,0 +1,111 @@
+{
+	"parameters": [
+		{
+			"name": "hostID",
+			"in": "path",
+			"required": true,
+			"schema": {
+				"type": "integer",
+				"minimum": 1,
+				"maximum": 2147483647
+			}
+		}
+	],
+	"post": {
+		"operationId": "startCloudflareQuickTunnel",
+		"summary": "Start a temporary public tunnel",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"201": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "../../components/cloudflare.json#/$defs/publication"
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input, conflict, or connector/API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Not found"
+			}
+		},
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"type": "object",
+						"properties": {
+							"duration": {
+								"type": "integer",
+								"enum": [
+									15,
+									30,
+									60
+								]
+							}
+						},
+						"required": [
+							"duration"
+						],
+						"additionalProperties": false
+					}
+				}
+			}
+		}
+	},
+	"delete": {
+		"operationId": "stopCloudflareQuickTunnel",
+		"summary": "Stop the temporary tunnel",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"properties": {},
+							"required": [],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input, conflict, or connector/API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Not found"
+			}
+		}
+	}
+}

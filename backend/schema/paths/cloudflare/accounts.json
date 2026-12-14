@@ -1,0 +1,102 @@
+{
+	"get": {
+		"operationId": "cloudflareAccounts",
+		"summary": "List Cloudflare accounts and connector capabilities",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"200": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"type": "object",
+							"properties": {
+								"accounts": {
+									"type": "array",
+									"items": {
+										"$ref": "../../components/cloudflare.json#/$defs/account"
+									}
+								},
+								"named_available": {
+									"type": "boolean"
+								},
+								"quick_available": {
+									"type": "boolean"
+								}
+							},
+							"required": [
+								"accounts",
+								"named_available",
+								"quick_available"
+							],
+							"additionalProperties": false
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input, conflict, or connector/API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Not found"
+			}
+		}
+	},
+	"post": {
+		"operationId": "createCloudflareAccount",
+		"summary": "Validate and add a Cloudflare account",
+		"tags": [
+			"cloudflare"
+		],
+		"security": [
+			{
+				"bearerAuth": [
+					"admin"
+				]
+			}
+		],
+		"responses": {
+			"201": {
+				"description": "Success",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "../../components/cloudflare.json#/$defs/account"
+						}
+					}
+				}
+			},
+			"400": {
+				"description": "Invalid input, conflict, or connector/API error"
+			},
+			"403": {
+				"description": "Administrator required"
+			},
+			"404": {
+				"description": "Not found"
+			}
+		},
+		"requestBody": {
+			"required": true,
+			"content": {
+				"application/json": {
+					"schema": {
+						"$ref": "../../components/cloudflare.json#/$defs/account_input"
+					}
+				}
+			}
+		}
+	}
+}

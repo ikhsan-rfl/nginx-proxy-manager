@@ -25,6 +25,10 @@
 			"description": "Endpoints related to Audit Logs"
 		},
 		{
+			"name": "cloudflare",
+			"description": "Cloudflare Tunnel management (administrator-only)"
+		},
+		{
 			"name": "logs",
 			"description": "Endpoints for viewing system, Let's Encrypt and per-host logs"
 		},
@@ -84,6 +88,33 @@
 			"get": {
 				"$ref": "./paths/audit-log/id/get.json"
 			}
+		},
+		"/cloudflare/accounts": {
+			"$ref": "./paths/cloudflare/accounts.json"
+		},
+		"/cloudflare/accounts/{accountID}": {
+			"$ref": "./paths/cloudflare/account.json"
+		},
+		"/cloudflare/connections": {
+			"$ref": "./paths/cloudflare/connections.json"
+		},
+		"/cloudflare/connections/{connectionID}": {
+			"$ref": "./paths/cloudflare/connection.json"
+		},
+		"/cloudflare/connections/{connectionID}/refresh": {
+			"$ref": "./paths/cloudflare/connection-refresh.json"
+		},
+		"/cloudflare/connections/{connectionID}/token": {
+			"$ref": "./paths/cloudflare/connection-token.json"
+		},
+		"/cloudflare/hosts/{hostID}": {
+			"$ref": "./paths/cloudflare/host.json"
+		},
+		"/cloudflare/hosts/{hostID}/named": {
+			"$ref": "./paths/cloudflare/named.json"
+		},
+		"/cloudflare/hosts/{hostID}/quick": {
+			"$ref": "./paths/cloudflare/quick.json"
 		},
 		"/logs/sources": {
 			"get": {

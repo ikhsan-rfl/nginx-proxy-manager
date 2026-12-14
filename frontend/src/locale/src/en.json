@@ -257,6 +257,291 @@
 	"certificates.request.title": {
 		"defaultMessage": "Request a new Certificate"
 	},
+	"cloudflare.account": {
+		"defaultMessage": "Cloudflare account"
+	},
+	"cloudflare.account-id": {
+		"defaultMessage": "Cloudflare account ID"
+	},
+	"cloudflare.account-name": {
+		"defaultMessage": "Account name"
+	},
+	"cloudflare.account-name-required": {
+		"defaultMessage": "Enter a name for this account."
+	},
+	"cloudflare.account-token-missing": {
+		"defaultMessage": "This account’s API token is not configured on the server."
+	},
+	"cloudflare.accounts": {
+		"defaultMessage": "Cloudflare accounts"
+	},
+	"cloudflare.accounts-load-failed": {
+		"defaultMessage": "Could not load Cloudflare accounts."
+	},
+	"cloudflare.add-account": {
+		"defaultMessage": "Add account"
+	},
+	"cloudflare.add-domain": {
+		"defaultMessage": "Add domain"
+	},
+	"cloudflare.add-external-profile": {
+		"defaultMessage": "Add external profile"
+	},
+	"cloudflare.api-token": {
+		"defaultMessage": "Cloudflare API token"
+	},
+	"cloudflare.api-token-help": {
+		"defaultMessage": "Use a scoped API token, not a tunnel token. NPM stores it encrypted and does not show it again."
+	},
+	"cloudflare.choose-account": {
+		"defaultMessage": "Choose an account"
+	},
+	"cloudflare.configured-url": {
+		"defaultMessage": "Configured URL"
+	},
+	"cloudflare.confirm-exposure": {
+		"defaultMessage": "I understand this will expose the service to the internet."
+	},
+	"cloudflare.confirm-named": {
+		"defaultMessage": "Publishing {hostname} makes this service reachable from the public internet. Only continue if the service is safe to expose."
+	},
+	"cloudflare.confirm-quick": {
+		"defaultMessage": "Starting sharing creates a public URL. Anyone with the URL can reach this service. Only continue if the service is safe to expose."
+	},
+	"cloudflare.connect-account": {
+		"defaultMessage": "Connect account"
+	},
+	"cloudflare.connection-credentials-unavailable": {
+		"defaultMessage": "Cloudflare credentials are not configured for this connection."
+	},
+	"cloudflare.connections": {
+		"defaultMessage": "Managed connections"
+	},
+	"cloudflare.connections-description": {
+		"defaultMessage": "Connect a Cloudflare account to discover its DNS zones. Nginx Proxy Manager creates the tunnel and starts the connector when you first publish a domain."
+	},
+	"cloudflare.connections-load-failed": {
+		"defaultMessage": "Could not load managed Cloudflare connections."
+	},
+	"cloudflare.connector-connected": {
+		"defaultMessage": "Connector connected."
+	},
+	"cloudflare.connector-connecting": {
+		"defaultMessage": "Connector is connecting."
+	},
+	"cloudflare.connector-offline": {
+		"defaultMessage": "Connector is offline."
+	},
+	"cloudflare.connector-status-help": {
+		"defaultMessage": "Connector status does not confirm that the hostname resolves or that the service is reachable."
+	},
+	"cloudflare.delete-account": {
+		"defaultMessage": "Remove Cloudflare account"
+	},
+	"cloudflare.delete-account-description": {
+		"defaultMessage": "Remove {name} from Nginx Proxy Manager? Unpublish any domains or finish cleanup for this account first."
+	},
+	"cloudflare.delete-connection": {
+		"defaultMessage": "Delete managed connection"
+	},
+	"cloudflare.delete-connection-description": {
+		"defaultMessage": "Delete {name} and its Nginx Proxy Manager-managed Cloudflare tunnel, if one was created? Unpublish its domains before deleting."
+	},
+	"cloudflare.domain-name": {
+		"defaultMessage": "Domain name"
+	},
+	"cloudflare.domain-name-required": {
+		"defaultMessage": "Enter a name for each domain."
+	},
+	"cloudflare.domains": {
+		"defaultMessage": "Domains"
+	},
+	"cloudflare.duplicate-account": {
+		"defaultMessage": "An account with that name already exists. Use a different name."
+	},
+	"cloudflare.duplicate-domain": {
+		"defaultMessage": "{domain} is already listed for this account."
+	},
+	"cloudflare.duration": {
+		"defaultMessage": "Stop sharing after"
+	},
+	"cloudflare.edit-account": {
+		"defaultMessage": "Edit Cloudflare account"
+	},
+	"cloudflare.edit-external-profile": {
+		"defaultMessage": "Edit external profile"
+	},
+	"cloudflare.expired": {
+		"defaultMessage": "The link has expired. Wait for the server to finish cleanup or stop sharing now."
+	},
+	"cloudflare.expires": {
+		"defaultMessage": "Scheduled to stop at {time}."
+	},
+	"cloudflare.external-profiles": {
+		"defaultMessage": "External tunnel profiles"
+	},
+	"cloudflare.host-disabled": {
+		"defaultMessage": "Enable this proxy host before starting a new tunnel publication. You can still remove an existing one."
+	},
+	"cloudflare.hostname": {
+		"defaultMessage": "Public hostname"
+	},
+	"cloudflare.invalid-account-id": {
+		"defaultMessage": "Enter a Cloudflare account ID with 32 hexadecimal characters."
+	},
+	"cloudflare.invalid-api-token": {
+		"defaultMessage": "Enter a valid Cloudflare API token without spaces."
+	},
+	"cloudflare.invalid-domain": {
+		"defaultMessage": "Enter a valid domain name instead of {domain}."
+	},
+	"cloudflare.invalid-token-environment": {
+		"defaultMessage": "Enter an environment variable starting with {prefix} and ending with 1 to 48 uppercase letters, digits, or underscores."
+	},
+	"cloudflare.invalid-tunnel-id": {
+		"defaultMessage": "Enter a named tunnel ID in UUID format."
+	},
+	"cloudflare.invalid-zone-id": {
+		"defaultMessage": "Enter a zone ID with 32 hexadecimal characters for {domain}."
+	},
+	"cloudflare.legacy-oauth-token": {
+		"defaultMessage": "OAuth sign-in is no longer supported. Replace the API token to manage this connection."
+	},
+	"cloudflare.managed-unavailable": {
+		"defaultMessage": "Managed tunnels are unavailable. Check that CLOUDFLARED_PATH points to an executable cloudflared binary and that the NPM admin port is not 9180."
+	},
+	"cloudflare.manual-connection": {
+		"defaultMessage": "Manual connection"
+	},
+	"cloudflare.manual-connection-help": {
+		"defaultMessage": "NPM discovers the domains this token can access. Connecting an account does not publish a hostname."
+	},
+	"cloudflare.matching-domain": {
+		"defaultMessage": "Matching domain: {domain}"
+	},
+	"cloudflare.minutes": {
+		"defaultMessage": "{count, number} minutes"
+	},
+	"cloudflare.named": {
+		"defaultMessage": "Custom domain"
+	},
+	"cloudflare.named-description": {
+		"defaultMessage": "Publish one of this proxy host’s hostnames through a managed Cloudflare connection or an existing tunnel."
+	},
+	"cloudflare.named-unavailable": {
+		"defaultMessage": "Port 9180 is reserved for Cloudflare tunnels. Set NPM_ADMIN_PORT to a different port."
+	},
+	"cloudflare.no-accounts": {
+		"defaultMessage": "No accounts yet. Connect a Cloudflare account or add an external profile in Settings."
+	},
+	"cloudflare.no-connections": {
+		"defaultMessage": "No managed connections yet. Connect a Cloudflare account to get started."
+	},
+	"cloudflare.no-discovered-domains": {
+		"defaultMessage": "No DNS zones found."
+	},
+	"cloudflare.no-external-profiles": {
+		"defaultMessage": "No external tunnel profiles yet."
+	},
+	"cloudflare.no-matching-domain": {
+		"defaultMessage": "No hostname on this proxy host matches this account’s domains. Choose another account or update its domains in Settings."
+	},
+	"cloudflare.oauth": {
+		"defaultMessage": "OAuth connection"
+	},
+	"cloudflare.open-settings": {
+		"defaultMessage": "Open Cloudflare settings"
+	},
+	"cloudflare.public-url": {
+		"defaultMessage": "Public URL"
+	},
+	"cloudflare.publication-account": {
+		"defaultMessage": "Cloudflare account: {name}"
+	},
+	"cloudflare.publications-load-failed": {
+		"defaultMessage": "Could not load the tunnel status."
+	},
+	"cloudflare.publish": {
+		"defaultMessage": "Publish domain"
+	},
+	"cloudflare.quick": {
+		"defaultMessage": "Temporary link"
+	},
+	"cloudflare.quick-description": {
+		"defaultMessage": "Share this proxy host with a temporary trycloudflare.com link. No Cloudflare account is needed."
+	},
+	"cloudflare.quick-unavailable": {
+		"defaultMessage": "Quick Tunnels are not available on this server. Check the server configuration."
+	},
+	"cloudflare.refresh-domains": {
+		"defaultMessage": "Refresh domains"
+	},
+	"cloudflare.remove-domain": {
+		"defaultMessage": "Remove domain {count}"
+	},
+	"cloudflare.replace-api-token": {
+		"defaultMessage": "Replace API token"
+	},
+	"cloudflare.replace-api-token-help": {
+		"defaultMessage": "Enter a new token for {name}. This does not recreate the tunnel or stop existing publications."
+	},
+	"cloudflare.request-failed": {
+		"defaultMessage": "The Cloudflare request failed. Try again."
+	},
+	"cloudflare.retry": {
+		"defaultMessage": "Retry"
+	},
+	"cloudflare.retry-cleanup": {
+		"defaultMessage": "Retry cleanup"
+	},
+	"cloudflare.settings": {
+		"defaultMessage": "Cloudflare"
+	},
+	"cloudflare.settings-description": {
+		"defaultMessage": "Use an existing Cloudflare tunnel and run its connector outside Nginx Proxy Manager."
+	},
+	"cloudflare.start": {
+		"defaultMessage": "Start sharing"
+	},
+	"cloudflare.status-active": {
+		"defaultMessage": "Tunnel is active."
+	},
+	"cloudflare.status-cleanup": {
+		"defaultMessage": "Cleanup required. Traffic may still be reaching this service."
+	},
+	"cloudflare.status-configured": {
+		"defaultMessage": "Publication configured."
+	},
+	"cloudflare.status-pending": {
+		"defaultMessage": "Tunnel operation pending. Waiting for the server to finish."
+	},
+	"cloudflare.stop": {
+		"defaultMessage": "Stop sharing"
+	},
+	"cloudflare.title": {
+		"defaultMessage": "Cloudflare Tunnel"
+	},
+	"cloudflare.token-configured": {
+		"defaultMessage": "Token configured"
+	},
+	"cloudflare.token-environment": {
+		"defaultMessage": "API token environment variable"
+	},
+	"cloudflare.token-help": {
+		"defaultMessage": "Enter the server environment variable name starting with {prefix}, never the token value."
+	},
+	"cloudflare.token-not-configured": {
+		"defaultMessage": "Token not configured"
+	},
+	"cloudflare.tunnel-id": {
+		"defaultMessage": "Named tunnel ID"
+	},
+	"cloudflare.unpublish": {
+		"defaultMessage": "Unpublish domain"
+	},
+	"cloudflare.zone-id": {
+		"defaultMessage": "Cloudflare zone ID"
+	},
 	"column.access": {
 		"defaultMessage": "Access"
 	},

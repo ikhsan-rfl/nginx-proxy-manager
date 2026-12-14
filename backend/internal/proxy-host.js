@@ -1,4 +1,5 @@
 import _ from "lodash";
+import { ensureProxyHostNotPublished, withProxyHostLock } from "../lib/cloudflare-lock.js";
 import errs from "../lib/error.js";
 import { castJsonIfNeed } from "../lib/helpers.js";
 import utils from "../lib/utils.js";
@@ -11,6 +12,8 @@ import internalNginx from "./nginx.js";
 const omissions = () => {
 	return ["is_deleted", "owner.is_deleted"];
 };
+
+const locked = (operation) => (access, data) => withProxyHostLock(data.id, () => operation(access, data));
 
 const internalProxyHost = {
 	/**
@@ -129,7 +132,7 @@ const internalProxyHost = {
 	 * @param  {Number}  data.id
 	 * @return {Promise}
 	 */
-	update: (access, data) => {
+	update: locked((access, data) => {
 		let thisData = data;
 		const createCertificate = thisData.certificate_id === "new";
 
@@ -139,6 +142,7 @@ const internalProxyHost = {
 
 		return access
 			.can("proxy_hosts:update", thisData.id)
+			.then(() => ensureProxyHostNotPublished(data.id))
 			.then((/*access_data*/) => {
 				// Get a list of the domain names and check each of them against existing records
 				const domain_name_check_promises = [];
@@ -239,7 +243,7 @@ const internalProxyHost = {
 						});
 					});
 			});
-	},
+	}),
 
 	/**
 	 * @param  {Access}   access
@@ -291,9 +295,10 @@ const internalProxyHost = {
 	 * @param {String}  [data.reason]
 	 * @returns {Promise}
 	 */
-	delete: (access, data) => {
+	delete: locked((access, data) => {
 		return access
 			.can("proxy_hosts:delete", data.id)
+			.then(() => ensureProxyHostNotPublished(data.id))
 			.then(() => {
 				return internalProxyHost.get(access, { id: data.id });
 			})
@@ -327,7 +332,7 @@ const internalProxyHost = {
 			.then(() => {
 				return true;
 			});
-	},
+	}),
 
 	/**
 	 * @param {Access}  access
@@ -336,9 +341,10 @@ const internalProxyHost = {
 	 * @param {String}  [data.reason]
 	 * @returns {Promise}
 	 */
-	enable: (access, data) => {
+	enable: locked((access, data) => {
 		return access
 			.can("proxy_hosts:update", data.id)
+			.then(() => ensureProxyHostNotPublished(data.id))
 			.then(() => {
 				return internalProxyHost.get(access, {
 					id: data.id,
@@ -372,7 +378,7 @@ const internalProxyHost = {
 
 				return true;
 			});
-	},
+	}),
 
 	/**
 	 * @param {Access}  access
@@ -381,9 +387,10 @@ const internalProxyHost = {
 	 * @param {String}  [data.reason]
 	 * @returns {Promise}
 	 */
-	disable: (access, data) => {
+	disable: locked((access, data) => {
 		return access
 			.can("proxy_hosts:update", data.id)
+			.then(() => ensureProxyHostNotPublished(data.id))
 			.then(() => {
 				return internalProxyHost.get(access, { id: data.id });
 			})
@@ -422,7 +429,7 @@ const internalProxyHost = {
 			.then(() => {
 				return true;
 			});
-	},
+	}),
 
 	/**
 	 * All Hosts
