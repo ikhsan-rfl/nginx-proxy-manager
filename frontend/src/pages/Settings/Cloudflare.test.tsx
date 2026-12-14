@@ -9,6 +9,7 @@ import Settings from "./index";
 
 const endpoint = "/api/cloudflare/accounts";
 const connectionsEndpoint = "/api/cloudflare/connections";
+const connectorHealthEndpoint = "/api/cloudflare/connector-health";
 const settingsPath = "/settings?tab=cloudflare";
 const details = {
 	name: "Personal",
@@ -33,18 +34,23 @@ const json = (value: unknown, status = 200) => new Response(JSON.stringify(value
 const fetchMock = vi.fn<typeof fetch>();
 let accounts: (typeof account)[];
 let connections: (typeof managed)[];
+let connectors: unknown[];
 let deleteError: string | undefined;
 let replaceError: string | undefined;
 
 beforeEach(() => {
 	accounts = [];
 	connections = [];
+	connectors = [];
 	deleteError = undefined;
 	replaceError = undefined;
 	AuthStore.set({ token: "test-npm-session", expires: Math.floor(Date.now() / 1000) + 3600 });
 	fetchMock.mockImplementation(async (url, init) => {
 		if (url === connectionsEndpoint && init?.method === "GET") {
 			return json({ connections, managed_available: true });
+		}
+		if (url === connectorHealthEndpoint && init?.method === "GET") {
+			return json({ connectors });
 		}
 		if (url === connectionsEndpoint && init?.method === "POST") {
 			const { name, account_id } = JSON.parse(String(init.body));
@@ -229,6 +235,7 @@ describe("Cloudflare settings", () => {
 		renderSettings(client);
 		const addAccount = await screen.findByRole("button", { name: "Add account" });
 		await waitFor(() => expect(addAccount).toBeEnabled());
+		expect(fetchMock).not.toHaveBeenCalledWith(connectorHealthEndpoint, expect.anything());
 		expect(screen.queryByRole("button", { name: "Connect to Cloudflare" })).not.toBeInTheDocument();
 		fireEvent.click(addAccount);
 		const dialog = within(await screen.findByRole("dialog", { name: "Add account" }));
@@ -315,6 +322,57 @@ describe("Cloudflare settings", () => {
 		expect(client.getQueryData(["cloudflare", "connections"])).toMatchObject({
 			connections: [{ id: 1, authType: "manual", tunnelId: details.tunnel_id, tokenConfigured: true }],
 		});
+	});
+
+	it("shows each managed account's connector health without treating missing metrics as zero", async () => {
+		connections = [
+			managed,
+			{ ...managed, id: 2, name: "Starting account" },
+			{ ...managed, id: 3, name: "Offline account" },
+			{ ...managed, id: 4, name: "Idle account" },
+		];
+		connectors = [
+			{ connection_id: 2, status: "connecting", metrics: null },
+			{
+				connection_id: 1,
+				status: "connected",
+				metrics: {
+					edge_locations: ["IAD01", "SJC"],
+					active_connections: 2,
+					total_requests: 0,
+					request_errors: null,
+				},
+				recovery: {
+					connected_since: "2026-12-14T14:32:08.000Z",
+					last_interruption: { recovered_at: "2026-12-14T14:32:08.000Z", duration_ms: 127_000 },
+					watchdog_restarts: 1,
+				},
+			},
+			{ connection_id: 3, status: "offline", metrics: null },
+		];
+		renderSettingsPage(["admin"]);
+		const connected = within(await screen.findByRole("article", { name: managed.name }));
+		expect(await connected.findByText("Connected")).toBeVisible();
+		expect(connected.getByText("IAD01, SJC")).toBeVisible();
+		expect(connected.getByText("Active connections").closest("dt")?.nextElementSibling).toHaveTextContent(/^2$/);
+		expect(connected.getByText("Requests").closest("dt")?.nextElementSibling).toHaveTextContent(/^0$/);
+		expect(connected.getByText("Origin/proxy errors").closest("dt")?.nextElementSibling).toHaveTextContent(
+			/^Unavailable$/,
+		);
+		const since = connected.getByText("Connected since").closest("dt")?.nextElementSibling;
+		expect(since?.querySelector("time")).toHaveAttribute("datetime", "2026-12-14T14:32:08.000Z");
+		expect(connected.getByText(/2 min 7 sec, recovered at/)).toBeVisible();
+		expect(connected.getByText("Watchdog restarts").closest("dt")?.nextElementSibling).toHaveTextContent(
+			/^1 Since monitoring started\.$/,
+		);
+		const starting = within(screen.getByRole("article", { name: "Starting account" }));
+		expect(starting.getByText("Connecting")).toBeVisible();
+		expect(starting.getByText("Unavailable")).toBeVisible();
+		const offline = within(screen.getByRole("article", { name: "Offline account" }));
+		expect(offline.getByText("Offline")).toBeVisible();
+		expect(within(screen.getByRole("article", { name: "Idle account" })).getByText("Not running")).toBeVisible();
+		expect(screen.getByText(/does not confirm public reachability/)).toBeVisible();
+		expect(fetchMock.mock.calls.filter(([url]) => url === connectorHealthEndpoint)).toHaveLength(1);
 	});
 
 	it("does not load Cloudflare settings for non-admin users", async () => {

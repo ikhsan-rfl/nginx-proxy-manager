@@ -20,7 +20,7 @@ function killGroup(worker) {
 	}
 }
 
-function createConnectorSupervisor({ startupTimeout = 30_000, retryDelay = 1_000 } = {}) {
+function createConnectorSupervisor({ startupTimeout = 30_000, retryDelay = 1_000, watchdogTimeout = 120_000 } = {}) {
 	const entries = new Map();
 	const stopping = new Map();
 
@@ -33,10 +33,46 @@ function createConnectorSupervisor({ startupTimeout = 30_000, retryDelay = 1_000
 		entry.waiters.clear();
 	}
 
+	function markOffline(entry) {
+		if (entry.connectedSince !== null) {
+			entry.interruptionStarted = performance.now();
+			entry.connectedSince = null;
+		}
+		entry.status = "offline";
+		entry.metrics = null;
+	}
+
+	function markConnected(entry, metrics, now) {
+		if (entry.connectedSince === null) {
+			entry.connectedSince = new Date().toISOString();
+			if (entry.interruptionStarted !== null) {
+				entry.lastInterruption = {
+					recovered_at: entry.connectedSince,
+					duration_ms: Math.round(now - entry.interruptionStarted),
+				};
+				entry.interruptionStarted = null;
+			}
+		}
+		entry.status = "connected";
+		entry.metrics = metrics;
+	}
+
+	function snapshot(entry) {
+		if (!entry) return { status: "offline", metrics: null };
+		return {
+			status: entry.status,
+			metrics: entry.metrics,
+			recovery: {
+				connected_since: entry.connectedSince,
+				last_interruption: entry.lastInterruption,
+				watchdog_restarts: entry.watchdogRestarts,
+			},
+		};
+	}
+
 	function launch(entry) {
 		if (entries.get(entry.id) !== entry || entry.worker || entry.retry) return;
 		entry.status = "connecting";
-		const started = Date.now();
 		const worker = fork(workerPath, [entry.executable, String(startupTimeout)], {
 			detached: true,
 			execArgv: [],
@@ -51,28 +87,54 @@ function createConnectorSupervisor({ startupTimeout = 30_000, retryDelay = 1_000
 				else if (worker.connected) worker.disconnect();
 			});
 		});
-		worker.on("message", (status) => {
-			if (entries.get(entry.id) !== entry || entry.worker !== worker) return;
-			if (status === "connected") {
-				entry.status = status;
+		let watchdog;
+		let force;
+		let healthySince;
+		let watchdogRestart = false;
+		const watch = (timeout) => {
+			clearTimeout(watchdog);
+			watchdog = setTimeout(() => {
+				if (entries.get(entry.id) !== entry || entry.worker !== worker) return;
+				watchdogRestart = true;
+				markOffline(entry);
+				// Keep the desire to run; reap the old worker before the normal restart path.
+				force = setTimeout(() => killGroup(worker), 3_000);
+				if (worker.connected) worker.disconnect();
+			}, timeout);
+			watchdog.unref();
+		};
+		if (entry.keepAlive) watch(startupTimeout + watchdogTimeout);
+		worker.on("message", (message) => {
+			if (entries.get(entry.id) !== entry || entry.worker !== worker || !worker.connected) return;
+			if (message?.status === "connected") {
+				const now = performance.now();
+				healthySince ??= now;
+				if (now - healthySince >= 60_000) entry.failures = 0;
+				markConnected(entry, message.metrics, now);
 				entry.keepAlive = true;
+				watch(watchdogTimeout);
 				settle(entry, true);
-			} else if (status === "offline" && entry.keepAlive) entry.status = status;
+			} else if (message?.status === "offline" && entry.keepAlive) {
+				healthySince = undefined;
+				markOffline(entry);
+			}
 		});
 		void entry.exited.then(({ code, signal }) => {
+			clearTimeout(watchdog);
+			clearTimeout(force);
 			if (signal || (code !== null && code !== 0)) killGroup(worker);
 			entry.worker = null;
-			entry.status = "offline";
 			if (entries.get(entry.id) !== entry) return;
+			markOffline(entry);
 			if (!entry.keepAlive) {
 				entries.delete(entry.id);
 				settle(entry, false);
 				return;
 			}
-			if (Date.now() - started >= 60_000) entry.failures = 0;
 			const delay = Math.min(30_000, retryDelay * 2 ** Math.min(entry.failures++, 5));
 			entry.retry = setTimeout(() => {
 				entry.retry = null;
+				if (watchdogRestart) entry.watchdogRestarts++;
 				launch(entry);
 			}, delay);
 			entry.retry.unref();
@@ -102,7 +164,20 @@ function createConnectorSupervisor({ startupTimeout = 30_000, retryDelay = 1_000
 			}
 			return existing;
 		}
-		const entry = { id, executable, token, status: "offline", keepAlive: false, failures: 0, waiters: new Set() };
+		const entry = {
+			id,
+			executable,
+			token,
+			status: "offline",
+			metrics: null,
+			connectedSince: null,
+			interruptionStarted: null,
+			lastInterruption: null,
+			watchdogRestarts: 0,
+			keepAlive: false,
+			failures: 0,
+			waiters: new Set(),
+		};
 		entries.set(id, entry);
 		return entry;
 	}
@@ -157,6 +232,8 @@ function createConnectorSupervisor({ startupTimeout = 30_000, retryDelay = 1_000
 		restore,
 		stop,
 		status: (id) => entries.get(id)?.status ?? "offline",
+		snapshot: (id) => snapshot(entries.get(id)),
+		health: () => Array.from(entries.values(), (entry) => ({ connection_id: entry.id, ...snapshot(entry) })),
 		stopAll: async () => {
 			await Promise.all([...entries.keys(), ...stopping.keys()].map(stop));
 		},
@@ -167,12 +244,14 @@ const supervisor = createConnectorSupervisor();
 const startManagedConnector = supervisor.start;
 const restoreManagedConnector = supervisor.restore;
 const stopManagedConnector = supervisor.stop;
-const managedConnectorStatus = supervisor.status;
+const managedConnectorSnapshot = supervisor.snapshot;
+const managedConnectorHealth = supervisor.health;
 const stopManagedConnectors = supervisor.stopAll;
 
 export {
 	createConnectorSupervisor,
-	managedConnectorStatus,
+	managedConnectorHealth,
+	managedConnectorSnapshot,
 	restoreManagedConnector,
 	startManagedConnector,
 	stopManagedConnector,

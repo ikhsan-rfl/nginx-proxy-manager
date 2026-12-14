@@ -320,6 +320,69 @@
 	"cloudflare.connections-load-failed": {
 		"defaultMessage": "Hallatavate Cloudflare’i ühenduste laadimine ebaõnnestus."
 	},
+	"cloudflare.connector-active-connections": {
+		"defaultMessage": "Aktiivsed ühendused"
+	},
+	"cloudflare.connector-connected": {
+		"defaultMessage": "Ühendatud"
+	},
+	"cloudflare.connector-connected-since": {
+		"defaultMessage": "Ühendatud alates"
+	},
+	"cloudflare.connector-connecting": {
+		"defaultMessage": "Ühendamisel"
+	},
+	"cloudflare.connector-edge-locations": {
+		"defaultMessage": "Cloudflare’i aktiivsed servavõrgu asukohad"
+	},
+	"cloudflare.connector-errors": {
+		"defaultMessage": "Lähte- või puhverserveri vead"
+	},
+	"cloudflare.connector-external-stats": {
+		"defaultMessage": "NPM ei käita seda konnektorit, seega pole selle mõõdikud siin saadaval."
+	},
+	"cloudflare.connector-health-help": {
+		"defaultMessage": "Päringuid ja vigu loendatakse alates praeguse cloudflaredi protsessi käivitamisest. Konnektori olek ei kinnita, et teenus on avalikult kättesaadav."
+	},
+	"cloudflare.connector-idle": {
+		"defaultMessage": "Ei tööta"
+	},
+	"cloudflare.connector-last-interruption": {
+		"defaultMessage": "Viimane katkestus"
+	},
+	"cloudflare.connector-metrics": {
+		"defaultMessage": "Konnektori mõõdikud"
+	},
+	"cloudflare.connector-monitoring-scope": {
+		"defaultMessage": "Alates jälgimise algusest."
+	},
+	"cloudflare.connector-no-edge-locations": {
+		"defaultMessage": "Asukohti pole teatatud"
+	},
+	"cloudflare.connector-no-interruption": {
+		"defaultMessage": "Lõppenud katkestusi pole"
+	},
+	"cloudflare.connector-offline": {
+		"defaultMessage": "Võrguühenduseta"
+	},
+	"cloudflare.connector-recovered": {
+		"defaultMessage": "{duration}, ühendus taastus {time}"
+	},
+	"cloudflare.connector-requests": {
+		"defaultMessage": "Päringud"
+	},
+	"cloudflare.connector-shared-stats": {
+		"defaultMessage": "Need koguarvud hõlmavad kõiki selle hallatud tunneli hostinimesid."
+	},
+	"cloudflare.connector-status": {
+		"defaultMessage": "Konnektori olek"
+	},
+	"cloudflare.connector-unavailable": {
+		"defaultMessage": "Pole saadaval"
+	},
+	"cloudflare.connector-watchdog-restarts": {
+		"defaultMessage": "Valveprotsessi taaskäivitused"
+	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Eemalda Cloudflare’i konto"
 	},

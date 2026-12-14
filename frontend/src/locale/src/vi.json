@@ -320,6 +320,69 @@
 	"cloudflare.connections-load-failed": {
 		"defaultMessage": "Không thể tải các kết nối Cloudflare được quản lý."
 	},
+	"cloudflare.connector-active-connections": {
+		"defaultMessage": "Kết nối đang hoạt động"
+	},
+	"cloudflare.connector-connected": {
+		"defaultMessage": "Đã kết nối"
+	},
+	"cloudflare.connector-connected-since": {
+		"defaultMessage": "Đã kết nối từ"
+	},
+	"cloudflare.connector-connecting": {
+		"defaultMessage": "Đang kết nối"
+	},
+	"cloudflare.connector-edge-locations": {
+		"defaultMessage": "Vị trí biên Cloudflare đang hoạt động"
+	},
+	"cloudflare.connector-errors": {
+		"defaultMessage": "Lỗi máy chủ gốc hoặc proxy"
+	},
+	"cloudflare.connector-external-stats": {
+		"defaultMessage": "NPM không chạy trình kết nối này, nên không có số liệu ở đây."
+	},
+	"cloudflare.connector-health-help": {
+		"defaultMessage": "Yêu cầu và lỗi được đếm từ khi tiến trình cloudflared hiện tại bắt đầu. Trạng thái trình kết nối không xác nhận rằng dịch vụ có thể được truy cập công khai."
+	},
+	"cloudflare.connector-idle": {
+		"defaultMessage": "Không chạy"
+	},
+	"cloudflare.connector-last-interruption": {
+		"defaultMessage": "Lần gián đoạn gần nhất"
+	},
+	"cloudflare.connector-metrics": {
+		"defaultMessage": "Số liệu của trình kết nối"
+	},
+	"cloudflare.connector-monitoring-scope": {
+		"defaultMessage": "Kể từ khi bắt đầu giám sát."
+	},
+	"cloudflare.connector-no-edge-locations": {
+		"defaultMessage": "Không có vị trí nào được báo cáo"
+	},
+	"cloudflare.connector-no-interruption": {
+		"defaultMessage": "Chưa có lần nào kết thúc"
+	},
+	"cloudflare.connector-offline": {
+		"defaultMessage": "Ngoại tuyến"
+	},
+	"cloudflare.connector-recovered": {
+		"defaultMessage": "{duration}, kết nối lại lúc {time}"
+	},
+	"cloudflare.connector-requests": {
+		"defaultMessage": "Yêu cầu"
+	},
+	"cloudflare.connector-shared-stats": {
+		"defaultMessage": "Các tổng số này là số liệu chung của mọi tên máy chủ trên đường hầm được quản lý này."
+	},
+	"cloudflare.connector-status": {
+		"defaultMessage": "Trạng thái trình kết nối"
+	},
+	"cloudflare.connector-unavailable": {
+		"defaultMessage": "Không có dữ liệu"
+	},
+	"cloudflare.connector-watchdog-restarts": {
+		"defaultMessage": "Số lần trình giám sát khởi động lại"
+	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Xóa tài khoản Cloudflare"
 	},

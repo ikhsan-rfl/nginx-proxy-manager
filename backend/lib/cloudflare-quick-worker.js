@@ -3,6 +3,12 @@ import fs from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { createInterface } from "node:readline";
+import {
+	connectorMetricsPort,
+	connectorMetricsSnapshot,
+	readConnectorEndpoint,
+	scrapeConnectorMetrics,
+} from "./cloudflare-connector-metrics.js";
 
 const [executable, alias, lifetime] = process.argv.slice(2);
 const duration = Number(lifetime);
@@ -20,9 +26,11 @@ let connector;
 let stopping = false;
 let fallback;
 let expiry;
+let metricsTimer;
 const stop = () => {
 	if (stopping) return;
 	stopping = true;
+	clearTimeout(metricsTimer);
 	if (!connector) return;
 	connector.kill("SIGTERM");
 	fallback = setTimeout(() => connector.kill("SIGKILL"), 2_000);
@@ -53,9 +61,21 @@ connector = spawn(
 );
 const deadline = setTimeout(stop, 35_000);
 let hostname;
+let port;
 let connected = false;
+const sampleHealth = async () => {
+	const ready = await readConnectorEndpoint(port, "/ready", 4_096);
+	const metrics = ready === null ? null : await scrapeConnectorMetrics(port);
+	if (stopping || !process.connected) return;
+	const health =
+		ready === null
+			? { status: "offline", metrics: null }
+			: { status: "connected", metrics: connectorMetricsSnapshot(ready, metrics) };
+	process.send({ health }, () => {});
+	metricsTimer = setTimeout(sampleHealth, 5_000);
+};
 const onLine = (line) => {
-	if (stopping || expiry) return;
+	if (stopping || (expiry && port)) return;
 	let message = line;
 	try {
 		message = JSON.parse(line).message;
@@ -63,6 +83,11 @@ const onLine = (line) => {
 		/* cloudflared defaults to console logs */
 	}
 	if (typeof message !== "string") return;
+	if (!port) {
+		port = connectorMetricsPort(message);
+		if (expiry && port) void sampleHealth();
+	}
+	if (expiry) return;
 	const match = message.match(/(?:^|\s)https:\/\/([a-z0-9-]+\.trycloudflare\.com)(?:\s|$)/);
 	if (match) hostname = match[1];
 	if (/(?:^|\s)Registered tunnel connection(?:\s|$)/.test(message)) connected = true;
@@ -71,11 +96,14 @@ const onLine = (line) => {
 		const life = duration * 60_000;
 		expiry = setTimeout(stop, life);
 		process.send({ hostname, expires_on: new Date(Date.now() + life).toISOString() });
+		if (port) void sampleHealth();
 	}
 };
 for (const stream of [connector.stdout, connector.stderr]) createInterface({ input: stream }).on("line", onLine);
 connector.once("error", stop);
 connector.once("close", async () => {
+	stopping = true;
+	clearTimeout(metricsTimer);
 	clearTimeout(deadline);
 	clearTimeout(expiry);
 	clearTimeout(fallback);

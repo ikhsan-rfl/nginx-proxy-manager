@@ -30,19 +30,27 @@ function startQuickWorker(executable, id, duration, onExit) {
 			env: { PATH: process.env.PATH ?? "/usr/local/bin:/usr/bin:/bin" },
 			stdio: ["ignore", "ignore", "ignore", "ipc"],
 		});
-		workers.set(id, worker);
+		const entry = { worker, health: null };
+		workers.set(id, entry);
+		let published = false;
 		const ready = setTimeout(() => {
 			if (worker.connected) worker.disconnect();
 			reject(quickError());
 		}, 40_000);
-		worker.once("message", (result) => {
+		worker.on("message", (result) => {
+			if (published) {
+				if (result?.health) entry.health = result.health;
+				return;
+			}
 			clearTimeout(ready);
 			if (
-				normalizeHostname(result?.hostname) === result?.hostname &&
+				typeof result?.hostname === "string" &&
+				normalizeHostname(result.hostname) === result.hostname &&
 				result.hostname.endsWith(".trycloudflare.com") &&
 				Number.isFinite(Date.parse(result.expires_on))
 			) {
-				resolve(result);
+				published = true;
+				resolve({ hostname: result.hostname, expires_on: result.expires_on });
 			} else {
 				if (worker.connected) worker.disconnect();
 				reject(quickError());
@@ -62,7 +70,7 @@ function startQuickWorker(executable, id, duration, onExit) {
 }
 
 async function stopQuickWorker(id) {
-	const worker = workers.get(id);
+	const worker = workers.get(id)?.worker;
 	if (!worker) return;
 	await new Promise((resolve, reject) => {
 		const timeout = setTimeout(() => reject(quickError()), 5_000);
@@ -74,5 +82,7 @@ async function stopQuickWorker(id) {
 	});
 }
 
-const quickRunning = (id) => workers.get(id)?.connected === true;
-export { quickExecutable, quickRunning, startQuickWorker, stopQuickWorker };
+const quickRunning = (id) => workers.get(id)?.worker.connected === true;
+const quickConnectorHealth = (id) => (quickRunning(id) ? workers.get(id).health : null);
+
+export { quickConnectorHealth, quickExecutable, quickRunning, startQuickWorker, stopQuickWorker };

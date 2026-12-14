@@ -53,11 +53,30 @@ const managed = {
 	domains: [{ name: "tools.example.com", zone_id: "f".repeat(32) }],
 };
 
+const managedHealth = {
+	status: "connected" as const,
+	metrics: { edge_locations: ["SIN", "KUL"], active_connections: 4, total_requests: 51, request_errors: 0 },
+	recovery: {
+		connected_since: "2026-12-14T14:32:08.000Z" as string | null,
+		last_interruption: null,
+		watchdog_restarts: 0,
+	},
+};
+const quickHealth = {
+	status: "connected" as const,
+	metrics: { edge_locations: ["SYD"], active_connections: 1, total_requests: 17, request_errors: 2 },
+};
+
 interface Publication {
 	hostname: string | null;
 	account_id: number | null;
 	connection_id?: number;
 	connector_status?: "connecting" | "connected" | "offline";
+	connector_health?: {
+		status: "connecting" | "connected" | "offline";
+		metrics: typeof managedHealth.metrics | null;
+		recovery?: typeof managedHealth.recovery;
+	};
 	status: "active" | "pending" | "cleanup_required";
 	expires_on: string | null;
 }
@@ -101,7 +120,9 @@ beforeEach(() => {
 				account_id: account_id ?? null,
 				status: "active",
 				expires_on: null,
-				...(connection_id ? { connection_id, connector_status: "connecting" } : {}),
+				...(connection_id
+					? { connection_id, connector_status: "connected", connector_health: managedHealth }
+					: {}),
 			};
 			return json(publications.named);
 		}
@@ -110,7 +131,7 @@ beforeEach(() => {
 				publications.quick = quickPublication({ hostname: null, status: "cleanup_required" });
 				return json({ error: { message: "Tunnel started but could not be registered." } }, 502);
 			}
-			publications.quick = quickPublication();
+			publications.quick = quickPublication({ connector_health: quickHealth });
 			return json(publications.quick);
 		}
 		if (url === `${hostEndpoint}/quick` && init?.method === "DELETE") {
@@ -165,6 +186,11 @@ describe("Cloudflare Tunnel", () => {
 		fireEvent.click(start());
 		expect(await pane.findByRole("textbox", { name: "Public URL" })).toHaveValue(quickUrl);
 		expect(pane.getByText(/Scheduled to stop at/)).toBeVisible();
+		const stats = within(await pane.findByRole("region", { name: "Connector metrics" }));
+		expect(stats.getByText("SYD")).toBeVisible();
+		expect(stats.getByText("Requests").closest("dt")?.nextElementSibling).toHaveTextContent(/^17$/);
+		expect(stats.queryByText(/shared by all hostnames/)).not.toBeInTheDocument();
+		expect(stats.queryByText("Watchdog restarts")).not.toBeInTheDocument();
 		expect(posted()).toEqual([[`${hostEndpoint}/quick`, expect.objectContaining({ body: '{"duration":30}' })]]);
 
 		tunnel.unmount();
@@ -175,6 +201,7 @@ describe("Cloudflare Tunnel", () => {
 		fireEvent.click(stop);
 		await screen.findByRole("button", { name: "Start sharing" });
 		expect(screen.queryByRole("textbox", { name: "Public URL" })).not.toBeInTheDocument();
+		expect(screen.queryByRole("region", { name: "Connector metrics" })).not.toBeInTheDocument();
 		expect(fetchMock).toHaveBeenCalledWith(`${hostEndpoint}/quick`, expect.objectContaining({ method: "DELETE" }));
 	});
 
@@ -208,6 +235,7 @@ describe("Cloudflare Tunnel", () => {
 		fireEvent.click(pane.getByRole("checkbox", { name: acknowledgement }));
 		fireEvent.click(pane.getByRole("button", { name: "Publish domain" }));
 		expect(await pane.findByRole("textbox", { name: "Public URL" })).toHaveValue("https://docs.example.org");
+		expect(pane.getByText(/NPM does not run this connector/)).toBeVisible();
 		expect(posted()).toEqual([
 			[
 				`${hostEndpoint}/named`,
@@ -218,9 +246,9 @@ describe("Cloudflare Tunnel", () => {
 		expect(quick.getByRole("textbox", { name: "Public URL" })).toHaveValue(quickUrl);
 	});
 
-	it("shows the configured managed hostname without a connector-status section", async () => {
+	it("shows shared connector metrics with the configured managed hostname", async () => {
 		managedSettings.connections = [managed];
-		renderTunnel();
+		const { client } = renderTunnel();
 		const pane = await chooseMode("Custom domain");
 		const select = await pane.findByRole("combobox", { name: "Cloudflare account" });
 		const managedOption = await pane.findByRole("option", { name: managed.name });
@@ -239,14 +267,39 @@ describe("Cloudflare Tunnel", () => {
 		);
 		expect(pane.queryByRole("textbox", { name: "Public URL" })).not.toBeInTheDocument();
 		expect(pane.getByText("Publication configured.")).toBeVisible();
-		expect(pane.queryByText(/Connector (connected|is connecting|is offline)/)).not.toBeInTheDocument();
-		expect(pane.queryByText(/Connector status does not confirm/)).not.toBeInTheDocument();
+		const stats = within(pane.getByRole("region", { name: "Connector metrics" }));
+		expect(stats.getByText("Connected")).toBeVisible();
+		expect(stats.getByText("SIN, KUL")).toBeVisible();
+		expect(stats.getByText("Origin/proxy errors").closest("dt")?.nextElementSibling).toHaveTextContent(/^0$/);
+		expect(stats.getByText(/shared by all hostnames/)).toBeVisible();
+		expect(stats.getByText("Connected since")).toBeVisible();
+		expect(stats.getByText("Last interruption").closest("dt")?.nextElementSibling).toHaveTextContent(
+			"None completed",
+		);
+		expect(stats.getByText("Watchdog restarts").closest("dt")?.nextElementSibling).toHaveTextContent(
+			/^0 Since monitoring started\.$/,
+		);
+		expect(pane.queryByText("Connector connected.")).not.toBeInTheDocument();
 		expect(posted()).toEqual([
 			[
 				`${hostEndpoint}/named`,
 				expect.objectContaining({ body: '{"connection_id":1,"hostname":"nested.tools.example.com"}' }),
 			],
 		]);
+		if (!publications.named) throw new Error("Expected the managed publication to be saved");
+		publications.named.connector_health = {
+			status: "offline",
+			metrics: null,
+			recovery: { ...managedHealth.recovery, connected_since: null },
+		};
+		await act(async () => {
+			await client.refetchQueries({ queryKey: ["cloudflare", "hosts", host.id] });
+		});
+		expect(await stats.findByText("Offline")).toBeVisible();
+		expect(stats.queryByText("SIN, KUL")).not.toBeInTheDocument();
+		expect(stats.queryByText("Connected since")).not.toBeInTheDocument();
+		expect(stats.getByText("Watchdog restarts")).toBeVisible();
+		expect(fetchMock.mock.calls.some(([url]) => url === "/api/cloudflare/connector-health")).toBe(false);
 	});
 
 	it.each([
@@ -339,7 +392,10 @@ describe("Cloudflare Tunnel", () => {
 		},
 		{
 			condition: "it has expired",
-			publication: quickPublication({ expires_on: new Date(Date.now() - 60_000).toISOString() }),
+			publication: quickPublication({
+				expires_on: new Date(Date.now() - 60_000).toISOString(),
+				connector_health: quickHealth,
+			}),
 			message: /The link has expired/,
 		},
 	])("hides the URL when $condition without treating the row as removed", async ({ publication, message }) => {
@@ -348,6 +404,7 @@ describe("Cloudflare Tunnel", () => {
 		expect(await screen.findByText(message)).toBeVisible();
 		expect(screen.queryByRole("textbox", { name: "Public URL" })).not.toBeInTheDocument();
 		expect(screen.queryByRole("button", { name: "Start sharing" })).not.toBeInTheDocument();
+		expect(screen.queryByRole("region", { name: "Connector metrics" })).not.toBeInTheDocument();
 	});
 
 	it("blocks publishing until the host state can be loaded and links to settings for missing accounts", async () => {

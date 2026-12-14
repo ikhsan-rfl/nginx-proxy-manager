@@ -103,6 +103,24 @@ if needed, then use **Retry cleanup**. Stopping the last publication stops the m
 have been cleaned up, disconnecting the account removes the empty, NPM-owned tunnel.
 
 NPM restores connectors for active managed publications on restart using their separate tunnel credentials.
+**Settings → Cloudflare → Managed connections** shows the edge locations reported by the local connector, its active edge links,
+and requests and proxy errors since the connector process started. These stats apply to the whole managed connector,
+not to one hostname, and do not verify public DNS or application reachability. Metrics stay on loopback; NPM does not
+expose the raw metrics endpoint to clients. The **Cloudflare Tunnel** dialog on each Proxy Host also shows the
+local connector's stats for an active managed or Quick Tunnel. Managed totals are shared across the hostnames on
+that tunnel. Stats are unavailable for external profiles, whose connectors NPM does not run.
+
+Managed connector stats include when the current uninterrupted connection began, how long the last completed outage
+lasted, and how many times the watchdog restarted the connector. These values are shared across the managed tunnel,
+measure readiness at Cloudflare's edge, and reset when NPM restarts or stops monitoring the connector. An ordinary
+reconnect or restart after a process crash does not count as a watchdog restart.
+
+For long-running connectors, NPM uses `--protocol auto` (QUIC with HTTP/2 fallback), `--loglevel info`, and the
+default Cloudflare retry budget. `--no-autoupdate` leaves updates to the verified startup updater rather than an
+unexpected mid-run binary restart. NPM checks local readiness and lets `cloudflared` handle transient reconnects. If
+no edge connection becomes ready for two minutes, the watchdog replaces the process and retries with backoff. It
+only supervises NPM-managed named connectors and never restarts an intentionally stopped connector or an expired
+Quick Tunnel. It can't compensate for revoked credentials or a persistent network outage.
 
 ### Back up the managed credentials
 

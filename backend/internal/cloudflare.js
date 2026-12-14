@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import db from "../db.js";
 import { cloudflareClient, findZone, normalizeHostname, tokenFor } from "../lib/cloudflare.js";
 import {
-	managedConnectorStatus,
+	managedConnectorHealth,
+	managedConnectorSnapshot,
 	restoreManagedConnector,
 	startManagedConnector,
 	stopManagedConnector,
@@ -10,7 +11,13 @@ import {
 } from "../lib/cloudflare-connector.js";
 import { applyTunnelIngress, assertTunnelHost, closeTunnelIngress, tunnelOrigin } from "../lib/cloudflare-ingress.js";
 import { withCloudflareLock, withProxyHostLock } from "../lib/cloudflare-lock.js";
-import { quickExecutable, quickRunning, startQuickWorker, stopQuickWorker } from "../lib/cloudflare-quick.js";
+import {
+	quickConnectorHealth,
+	quickExecutable,
+	quickRunning,
+	startQuickWorker,
+	stopQuickWorker,
+} from "../lib/cloudflare-quick.js";
 import errs from "../lib/error.js";
 import { global as logger } from "../logger.js";
 import proxyHostModel from "../models/proxy_host.js";
@@ -34,18 +41,20 @@ const exclusive = (operation) => withCloudflareLock("publications", operation);
 const forHost = (id, operation) => withProxyHostLock(id, () => exclusive(operation));
 const decode = (row) => ({ ...row, domains: JSON.parse(row.domains) });
 const accountView = (row) => ({ ...decode(row), token_configured: Boolean(tokenFor(row.token_environment)) });
-const view = (row) =>
-	row
-		? {
-				hostname: row.hostname,
-				account_id: row.account_id,
-				status: row.status,
-				expires_on: row.expires_on,
-				...(row.connection_id
-					? { connection_id: row.connection_id, connector_status: managedConnectorStatus(row.connection_id) }
-					: {}),
-			}
-		: null;
+function view(row) {
+	if (!row) return null;
+	const managed = row.connection_id ? managedConnectorSnapshot(row.connection_id) : null;
+	const health =
+		row.status === "active" ? (managed ?? (row.mode === "quick" ? quickConnectorHealth(row.id) : null)) : null;
+	return {
+		hostname: row.hostname,
+		account_id: row.account_id,
+		status: row.status,
+		expires_on: row.expires_on,
+		...(managed ? { connection_id: row.connection_id, connector_status: managed.status } : {}),
+		...(health ? { connector_health: health } : {}),
+	};
+}
 
 async function loadAccount(id) {
 	const row = await accounts().where({ id }).first();
@@ -183,6 +192,9 @@ const cloudflare = {
 			await assertEditable(id);
 			await accounts().where({ id }).del();
 		});
+	},
+	connectorHealth() {
+		return { connectors: managedConnectorHealth() };
 	},
 	async connections() {
 		return {
