@@ -320,18 +320,6 @@
 	"cloudflare.connections-load-failed": {
 		"defaultMessage": "Hallatavate Cloudflare’i ühenduste laadimine ebaõnnestus."
 	},
-	"cloudflare.connector-connected": {
-		"defaultMessage": "Konnektor on ühendatud."
-	},
-	"cloudflare.connector-connecting": {
-		"defaultMessage": "Konnektor loob ühendust."
-	},
-	"cloudflare.connector-offline": {
-		"defaultMessage": "Konnektor on võrguühenduseta."
-	},
-	"cloudflare.connector-status-help": {
-		"defaultMessage": "Konnektori olek ei kinnita, et DNS lahendab hostinime või et teenus on kättesaadav."
-	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Eemalda Cloudflare’i konto"
 	},

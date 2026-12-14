@@ -320,18 +320,6 @@
 	"cloudflare.connections-load-failed": {
 		"defaultMessage": "Không thể tải các kết nối Cloudflare được quản lý."
 	},
-	"cloudflare.connector-connected": {
-		"defaultMessage": "Trình kết nối đã kết nối."
-	},
-	"cloudflare.connector-connecting": {
-		"defaultMessage": "Trình kết nối đang kết nối."
-	},
-	"cloudflare.connector-offline": {
-		"defaultMessage": "Trình kết nối đang ngoại tuyến."
-	},
-	"cloudflare.connector-status-help": {
-		"defaultMessage": "Trạng thái trình kết nối không xác nhận rằng tên máy chủ phân giải được hoặc dịch vụ có thể truy cập được."
-	},
 	"cloudflare.delete-account": {
 		"defaultMessage": "Xóa tài khoản Cloudflare"
 	},

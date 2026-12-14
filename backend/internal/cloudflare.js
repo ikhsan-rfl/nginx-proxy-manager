@@ -26,6 +26,7 @@ import {
 	replaceManualToken,
 	verifyConnectionZone,
 } from "./cloudflare-connections.js";
+import { publishedHostIds } from "./cloudflare-publications.js";
 
 const accounts = () => db()("cloudflare_account");
 const publications = () => db()("cloudflare_publication");
@@ -200,6 +201,9 @@ const cloudflare = {
 	},
 	deleteConnection(id) {
 		return exclusive(() => deleteConnection(id, () => stopManagedConnector(id)));
+	},
+	async publishedHosts() {
+		return { host_ids: tunnelOrigin() ? await publishedHostIds(db(), quickRunning) : [] };
 	},
 	async publications(id) {
 		await loadHost(id);

@@ -5,12 +5,12 @@ import Alert from "react-bootstrap/Alert";
 import { useNavigate } from "react-router-dom";
 import { deleteProxyHost, toggleProxyHost } from "src/api/backend";
 import { Button, HasPermission, LoadingPage } from "src/components";
-import { useProxyHosts } from "src/hooks";
-import { cloudflareSettingsPath } from "src/hooks/useCloudflare";
+import { useProxyHosts, useUser } from "src/hooks";
+import { cloudflareSettingsPath, useCloudflarePublishedHosts } from "src/hooks/useCloudflare";
 import { T } from "src/locale";
 import { showDeleteConfirmModal, showHelpModal, showHostLogsModal, showProxyHostModal } from "src/modals";
 import { showCloudflareTunnelModal } from "src/modals/CloudflareTunnelModal";
-import { MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
+import { isAdmin, MANAGE, PROXY_HOSTS } from "src/modules/Permissions";
 import { showObjectSuccess } from "src/notifications";
 import Table from "./Table";
 
@@ -18,6 +18,9 @@ export default function TableWrapper() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const [search, setSearch] = useState("");
+	const { data: user } = useUser("me");
+	const canSeePublications = isAdmin(user?.roles);
+	const published = useCloudflarePublishedHosts(canSeePublications);
 	const { isFetching, isLoading, isError, error, data } = useProxyHosts(["owner", "access_list", "certificate"]);
 
 	if (isLoading) {
@@ -100,6 +103,7 @@ export default function TableWrapper() {
 				</div>
 				<Table
 					data={filtered ?? data ?? []}
+					publishedHostIds={canSeePublications && published.isSuccess ? published.data.hostIds : undefined}
 					isFiltered={!!search}
 					isFetching={isFetching}
 					onEdit={(id: number) => showProxyHostModal(id)}

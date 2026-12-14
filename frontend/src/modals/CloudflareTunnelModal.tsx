@@ -30,7 +30,7 @@ interface PublishActionProps {
 	mode: CloudflareMode;
 	disabled: boolean;
 	busy: boolean;
-	onConfirm: () => void;
+	onConfirm: (onSettled: () => void) => void;
 	hostname?: string;
 	children?: ReactNode;
 }
@@ -40,7 +40,7 @@ function PublishAction({ mode, disabled, busy, hostname, onConfirm, children }: 
 	const [confirmed, setConfirmed] = useState(false);
 	return (
 		<>
-			{(!disabled || confirmed) && (
+			{(!disabled || (busy && confirmed)) && (
 				<div className="alert alert-warning text-break">
 					<div>
 						<p className="mb-2" id={`${id}-notice`}>
@@ -68,8 +68,7 @@ function PublishAction({ mode, disabled, busy, hostname, onConfirm, children }: 
 					isLoading={busy}
 					onClick={() => {
 						if (disabled || busy || !confirmed) return;
-						setConfirmed(false);
-						onConfirm();
+						onConfirm(() => setConfirmed(false));
 					}}
 				>
 					<T id={mode === "named" ? "cloudflare.publish" : "cloudflare.start"} />
@@ -112,8 +111,8 @@ function PublicationDetails({
 	children,
 }: PublicationDetailsProps) {
 	const id = useId();
-	const { status, expiresOn, connectionId, connectorStatus } = publication;
-	const managed = mode === "named" && (connectionId != null || connectorStatus != null);
+	const { status, expiresOn, connectionId } = publication;
+	const managed = mode === "named" && connectionId != null;
 	const expired = useHasExpired(mode === "quick" && status === "active" ? expiresOn : null);
 	const active = status === "active" && !expired;
 	const hostname = publication.hostname && normalizeCloudflareDomain(publication.hostname);
@@ -137,16 +136,6 @@ function PublicationDetails({
 			>
 				<T id={expired ? "cloudflare.expired" : statusLabel} />
 			</Alert>
-			{managed && connectorStatus && (
-				<div className="mb-3">
-					<p className="mb-1" role="status">
-						<T id={`cloudflare.connector-${connectorStatus}`} />
-					</p>
-					<p className="text-secondary mb-0">
-						<T id="cloudflare.connector-status-help" />
-					</p>
-				</div>
-			)}
 			{active && hostname && (
 				<Form.Group className="mb-3" controlId={`${id}-url`}>
 					<Form.Label>
@@ -200,6 +189,7 @@ function NamedTunnel({
 	const [accountKey, setAccountKey] = useState("");
 	const [hostname, setHostname] = useState("");
 	const change = useSetCloudflarePublication(hostId, "named");
+	const publishing = change.isPending && change.variables != null;
 	const connections = useCloudflareConnections();
 	const managedAvailable =
 		connections.isSuccess && !connections.isFetching ? connections.data.managedAvailable : undefined;
@@ -256,7 +246,7 @@ function NamedTunnel({
 					</Button>
 				</Alert>
 			)}
-			{publication ? (
+			{publication && !publishing ? (
 				<PublicationDetails
 					mode="named"
 					publication={publication}
@@ -361,12 +351,13 @@ function NamedTunnel({
 						hostname={selected?.hostname}
 						disabled={!canPublish}
 						busy={change.isPending}
-						onConfirm={() => {
+						onConfirm={(onSettled) => {
 							if (!account || !selected) return;
 							change.mutate(
 								account.source === "managed"
 									? { connectionId: account.id, hostname: selected.hostname }
 									: { accountId: account.id, hostname: selected.hostname },
+								{ onSettled },
 							);
 						}}
 					>
@@ -382,6 +373,7 @@ function QuickTunnel({ hostId, publication, available, canCreate, canDelete }: M
 	const id = useId();
 	const [duration, setDuration] = useState<CloudflareQuickDuration>(15);
 	const change = useSetCloudflarePublication(hostId, "quick");
+	const publishing = change.isPending && change.variables != null;
 	return (
 		<>
 			<p className="text-secondary">
@@ -392,7 +384,7 @@ function QuickTunnel({ hostId, publication, available, canCreate, canDelete }: M
 					{cloudflareErrorMessage(change.error)}
 				</Alert>
 			)}
-			{publication ? (
+			{publication && !publishing ? (
 				<PublicationDetails
 					mode="quick"
 					publication={publication}
@@ -431,7 +423,7 @@ function QuickTunnel({ hostId, publication, available, canCreate, canDelete }: M
 						key={duration}
 						disabled={!canCreate || !available}
 						busy={change.isPending}
-						onConfirm={() => change.mutate({ duration })}
+						onConfirm={(onSettled) => change.mutate({ duration }, { onSettled })}
 					/>
 				</>
 			)}

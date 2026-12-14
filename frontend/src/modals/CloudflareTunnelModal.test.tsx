@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CloudflareTunnel } from "./CloudflareTunnelModal";
 
@@ -76,6 +76,7 @@ let managedSettings: { connections: (typeof managed)[]; managed_available: boole
 let publications: Record<"named" | "quick", Publication | null>;
 let publicationsError: boolean;
 let quickError: boolean;
+let publishResponse: Promise<Response> | undefined;
 
 beforeEach(() => {
 	settings = { accounts, quick_available: true, named_available: true };
@@ -83,6 +84,7 @@ beforeEach(() => {
 	publications = { named: null, quick: null };
 	quickError = false;
 	publicationsError = false;
+	publishResponse = undefined;
 	fetchMock.mockImplementation(async (url, init) => {
 		if (url === "/api/cloudflare/accounts" && init?.method === "GET") return json(settings);
 		if (url === "/api/cloudflare/connections" && init?.method === "GET") {
@@ -91,6 +93,7 @@ beforeEach(() => {
 		if (url === hostEndpoint && init?.method === "GET") {
 			return publicationsError ? json({ error: { message: "State lookup failed." } }, 503) : json(publications);
 		}
+		if (init?.method === "POST" && publishResponse) return publishResponse;
 		if (url === `${hostEndpoint}/named` && init?.method === "POST") {
 			const { hostname, account_id, connection_id } = JSON.parse(String(init.body));
 			publications.named = {
@@ -126,11 +129,13 @@ afterEach(() => {
 });
 
 function renderTunnel(enabled = true, onOpenSettings = vi.fn()) {
-	return render(
-		<QueryClientProvider client={new QueryClient()}>
+	const client = new QueryClient();
+	const view = render(
+		<QueryClientProvider client={client}>
 			<CloudflareTunnel host={{ ...host, enabled }} onOpenSettings={onOpenSettings} />
 		</QueryClientProvider>,
 	);
+	return { ...view, client };
 }
 
 async function chooseMode(name: "Temporary link" | "Custom domain") {
@@ -150,8 +155,9 @@ describe("Cloudflare Tunnel", () => {
 		expect(screen.getByText("http://app:8080")).toBeVisible();
 		const start = () => pane.getByRole("button", { name: "Start sharing" });
 		expect(start()).toBeDisabled();
-		await pane.findByRole("checkbox", { name: acknowledgement });
+		fireEvent.click(await pane.findByRole("checkbox", { name: acknowledgement }));
 		fireEvent.change(pane.getByRole("combobox", { name: "Stop sharing after" }), { target: { value: "30" } });
+		expect(pane.getByRole("checkbox", { name: acknowledgement })).not.toBeChecked();
 		expect(pane.getByText(/Anyone with the URL can reach this service/)).toBeVisible();
 		fireEvent.click(start());
 		expect(posted()).toHaveLength(0);
@@ -187,7 +193,9 @@ describe("Cloudflare Tunnel", () => {
 				.getAllByRole("option")
 				.map((option) => option.textContent),
 		).toEqual(["app.example.com", "example.com", "nested.tools.example.com"]);
+		fireEvent.click(pane.getByRole("checkbox", { name: acknowledgement }));
 		fireEvent.change(hostname, { target: { value: "nested.tools.example.com" } });
+		expect(pane.getByRole("checkbox", { name: acknowledgement })).not.toBeChecked();
 		expect(pane.getByText("Matching domain: tools.example.com")).toBeVisible();
 		expect(await pane.findByText(/Publishing nested.tools.example.com makes this service reachable/)).toBeVisible();
 		fireEvent.click(pane.getByRole("checkbox", { name: acknowledgement }));
@@ -210,7 +218,7 @@ describe("Cloudflare Tunnel", () => {
 		expect(quick.getByRole("textbox", { name: "Public URL" })).toHaveValue(quickUrl);
 	});
 
-	it("publishes a managed hostname using the connection ID and reports connector state separately", async () => {
+	it("shows the configured managed hostname without a connector-status section", async () => {
 		managedSettings.connections = [managed];
 		renderTunnel();
 		const pane = await chooseMode("Custom domain");
@@ -231,13 +239,53 @@ describe("Cloudflare Tunnel", () => {
 		);
 		expect(pane.queryByRole("textbox", { name: "Public URL" })).not.toBeInTheDocument();
 		expect(pane.getByText("Publication configured.")).toBeVisible();
-		expect(pane.getByText("Connector is connecting.")).toBeVisible();
+		expect(pane.queryByText(/Connector (connected|is connecting|is offline)/)).not.toBeInTheDocument();
+		expect(pane.queryByText(/Connector status does not confirm/)).not.toBeInTheDocument();
 		expect(posted()).toEqual([
 			[
 				`${hostEndpoint}/named`,
 				expect.objectContaining({ body: '{"connection_id":1,"hostname":"nested.tools.example.com"}' }),
 			],
 		]);
+	});
+
+	it.each([
+		{ mode: "quick", tab: "Temporary link", button: "Start sharing" },
+		{ mode: "named", tab: "Custom domain", button: "Publish domain" },
+	] as const)("keeps consent checked during $button and clears it after a failure", async ({ mode, tab, button }) => {
+		let respond!: (response: Response) => void;
+		publishResponse = new Promise<Response>((resolve) => {
+			respond = resolve;
+		});
+		const { client } = renderTunnel();
+		const pane = await chooseMode(tab);
+		if (mode === "named") {
+			fireEvent.change(await pane.findByRole("combobox", { name: "Cloudflare account" }), {
+				target: { value: "external:1" },
+			});
+		}
+		const checkbox = () => pane.getByRole("checkbox", { name: acknowledgement });
+		const action = () => pane.getByRole("button", { name: button });
+		fireEvent.click(await pane.findByRole("checkbox", { name: acknowledgement }));
+		fireEvent.click(action());
+		await waitFor(() => expect(posted()).toHaveLength(1));
+		expect(checkbox()).toBeChecked();
+		expect(checkbox()).toBeDisabled();
+		expect(action()).toBeDisabled();
+
+		// A background status refresh can see a pending row before the publish request finishes.
+		publications[mode] = { status: "pending", hostname: null, account_id: null, expires_on: null };
+		await act(async () => {
+			await client.refetchQueries({ queryKey: ["cloudflare", "hosts", host.id] });
+		});
+		expect(checkbox()).toBeChecked();
+
+		publications[mode] = null;
+		respond(json({ error: { message: "Publication failed." } }, 502));
+		expect(await pane.findByRole("alert")).toHaveTextContent("Publication failed.");
+		expect(checkbox()).toBeEnabled();
+		expect(checkbox()).not.toBeChecked();
+		expect(action()).toBeDisabled();
 	});
 
 	it("disables publication for unavailable modes, missing credentials and non-matching accounts", async () => {

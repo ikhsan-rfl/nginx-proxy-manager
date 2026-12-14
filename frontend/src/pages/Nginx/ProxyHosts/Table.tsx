@@ -18,6 +18,7 @@ import { ADMIN, MANAGE, PROXY_HOSTS, VIEW } from "src/modules/Permissions";
 
 interface Props {
 	data: ProxyHost[];
+	publishedHostIds?: number[];
 	isFiltered?: boolean;
 	isFetching?: boolean;
 	onEdit?: (id: number) => void;
@@ -29,6 +30,7 @@ interface Props {
 }
 export default function Table({
 	data,
+	publishedHostIds,
 	isFetching,
 	onEdit,
 	onCloudflare,
@@ -39,6 +41,7 @@ export default function Table({
 	isFiltered,
 }: Props) {
 	const columnHelper = createColumnHelper<Features, ProxyHost>();
+	const published = useMemo(() => new Set(publishedHostIds), [publishedHostIds]);
 	const columns = useMemo(
 		() => [
 			columnHelper.accessor((row: any) => row.owner, {
@@ -98,7 +101,16 @@ export default function Table({
 				id: "enabled",
 				header: intl.formatMessage({ id: "column.status" }),
 				cell: (info: any) => {
-					return <TrueFalseFormatter value={info.getValue()} trueLabel="online" falseLabel="offline" />;
+					return (
+						<div className="d-flex flex-wrap align-items-center gap-2">
+							<TrueFalseFormatter value={info.getValue()} trueLabel="online" falseLabel="offline" />
+							{published.has(info.row.original.id) && (
+								<span className="badge bg-orange-lt">
+									<T id="cloudflare.title" />
+								</span>
+							)}
+						</div>
+					);
 				},
 			}),
 			columnHelper.display({
@@ -190,7 +202,7 @@ export default function Table({
 				},
 			}),
 		],
-		[columnHelper, onEdit, onCloudflare, onDisableToggle, onDelete, onLogs],
+		[columnHelper, onEdit, onCloudflare, onDisableToggle, onDelete, onLogs, published],
 	);
 
 	const [sorting, setSorting] = useState<SortingState>([]);

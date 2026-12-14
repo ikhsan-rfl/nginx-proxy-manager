@@ -68,7 +68,8 @@ export interface CloudflarePublicationInput {
 
 const accountsUrl = "/cloudflare/accounts";
 const connectionsUrl = "/cloudflare/connections";
-const hostUrl = (hostId: number) => `/cloudflare/hosts/${hostId}`;
+const hostsUrl = "/cloudflare/hosts";
+const hostUrl = (hostId: number) => `${hostsUrl}/${hostId}`;
 
 export async function getCloudflareAccounts(): Promise<CloudflareSettings> {
 	return api.get({ url: accountsUrl });
@@ -108,6 +109,10 @@ export async function refreshCloudflareConnection(id: number): Promise<Cloudflar
 
 export async function deleteCloudflareConnection(id: number): Promise<void> {
 	await api.del({ url: `${connectionsUrl}/${id}` });
+}
+
+export async function getCloudflarePublishedHosts(): Promise<{ hostIds: number[] }> {
+	return api.get({ url: hostsUrl });
 }
 
 export async function getCloudflarePublications(hostId: number): Promise<CloudflarePublications> {
